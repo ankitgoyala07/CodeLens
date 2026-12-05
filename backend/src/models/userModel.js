@@ -1,0 +1,43 @@
+import pool from "../config/db.js";
+
+export async function createUsersTable() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      user_id SERIAL PRIMARY KEY,
+      full_name VARCHAR(100) NOT NULL,
+      email VARCHAR(150) UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL,
+      role VARCHAR(20) NOT NULL DEFAULT 'user'
+        CHECK (role IN ('admin', 'user')),
+      profile_image VARCHAR(255) DEFAULT NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
+    )
+  `);
+}
+
+const PUBLIC_COLUMNS = "user_id, full_name, email, role, profile_image, created_at";
+
+export async function findByEmail(email) {
+  const result = await pool.query("SELECT * FROM users WHERE email = $1", [
+    email,
+  ]);
+  return result.rows[0];
+}
+
+export async function findById(userId) {
+  const result = await pool.query(
+    `SELECT ${PUBLIC_COLUMNS} FROM users WHERE user_id = $1`,
+    [userId],
+  );
+  return result.rows[0];
+}
+
+export async function createUser(fullName, email, passwordHash) {
+  const result = await pool.query(
+    `INSERT INTO users (full_name, email, password_hash)
+     VALUES ($1, $2, $3)
+     RETURNING ${PUBLIC_COLUMNS}`,
+    [fullName, email, passwordHash],
+  );
+  return result.rows[0];
+}
