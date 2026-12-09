@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #ecfeff;
+  --color-brand-100: #cffafe;
+  --color-brand-400: #22d3ee;
+  --color-brand-500: #06b6d4;
+  --color-brand-600: #0891b2;
+  --color-brand-700: #0e7490;
+  --color-brand-900: #164e63;
+  --color-surface-950: #070d18;
+  --color-surface-900: #0d1526;
+  --color-surface-800: #131f35;
+}
+
+html {
+  scroll-behavior: smooth;
+}
