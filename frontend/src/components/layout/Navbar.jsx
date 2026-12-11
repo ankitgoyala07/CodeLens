@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Container from "./Container";
 import Button from "../ui/Button";
+import { useAuth } from "../../hooks/useAuth";
 
 const links = [
   { label: "Features", href: "/#features" },
@@ -11,6 +12,18 @@ const links = [
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function closeMenu() {
+    setOpen(false);
+  }
+
+  async function handleLogout() {
+    await logout();
+    closeMenu();
+    navigate("/");
+  }
 
   return (
     <header className="sticky top-0 z-20 border-b border-slate-800/80 bg-surface-950/90 backdrop-blur">
@@ -54,12 +67,28 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Button as={Link} to="/login" variant="ghost">
-            Sign in
-          </Button>
-          <Button as={Link} to="/register">
-            Get started
-          </Button>
+          {user ? (
+            <>
+              <span className="text-sm text-slate-400">
+                Hi, {user.full_name}
+              </span>
+              <Button as={Link} to="/dashboard" variant="ghost">
+                Dashboard
+              </Button>
+              <Button variant="outline" onClick={handleLogout}>
+                Log out
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button as={Link} to="/login" variant="ghost">
+                Sign in
+              </Button>
+              <Button as={Link} to="/register">
+                Get started
+              </Button>
+            </>
+          )}
         </div>
 
         <button
@@ -80,7 +109,7 @@ export default function Navbar() {
                 <Link
                   key={link.label}
                   to={link.to}
-                  onClick={() => setOpen(false)}
+                  onClick={closeMenu}
                   className="rounded-lg px-3 py-3 text-base text-slate-200 hover:bg-slate-800"
                 >
                   {link.label}
@@ -89,7 +118,7 @@ export default function Navbar() {
                 <a
                   key={link.label}
                   href={link.href}
-                  onClick={() => setOpen(false)}
+                  onClick={closeMenu}
                   className="rounded-lg px-3 py-3 text-base text-slate-200 hover:bg-slate-800"
                 >
                   {link.label}
@@ -97,17 +126,36 @@ export default function Navbar() {
               ),
             )}
             <div className="mt-2 flex flex-col gap-2">
-              <Button
-                as={Link}
-                to="/login"
-                variant="outline"
-                onClick={() => setOpen(false)}
-              >
-                Sign in
-              </Button>
-              <Button as={Link} to="/register" onClick={() => setOpen(false)}>
-                Get started
-              </Button>
+              {user ? (
+                <>
+                  <p className="px-3 text-sm text-slate-400">
+                    Signed in as {user.full_name}
+                  </p>
+                  <Button
+                    as={Link}
+                    to="/dashboard"
+                    variant="outline"
+                    onClick={closeMenu}
+                  >
+                    Dashboard
+                  </Button>
+                  <Button onClick={handleLogout}>Log out</Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    as={Link}
+                    to="/login"
+                    variant="outline"
+                    onClick={closeMenu}
+                  >
+                    Sign in
+                  </Button>
+                  <Button as={Link} to="/register" onClick={closeMenu}>
+                    Get started
+                  </Button>
+                </>
+              )}
             </div>
           </Container>
         </div>
