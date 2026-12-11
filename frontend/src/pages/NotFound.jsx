@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
 import Container from "../components/layout/Container";
 import Button from "../components/ui/Button";
+import { useAuth } from "../hooks/useAuth";
 
 export default function NotFound() {
+  const { user } = useAuth();
+
   return (
     <Container className="py-24 text-center">
       <p className="text-6xl font-extrabold text-brand-400">404</p>
@@ -11,8 +14,8 @@ export default function NotFound() {
         The page you are looking for does not exist.
       </p>
       <div className="mt-8 flex justify-center">
-        <Button as={Link} to="/">
-          Back to home
+        <Button as={Link} to={user ? "/dashboard" : "/"}>
+          {user ? "Back to dashboard" : "Back to home"}
         </Button>
       </div>
     </Container>

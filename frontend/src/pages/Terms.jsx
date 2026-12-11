@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import Container from "../components/layout/Container";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
+import { useAuth } from "../hooks/useAuth";
 
 const sections = [
   {
@@ -31,6 +32,8 @@ const sections = [
 ];
 
 export default function Terms() {
+  const { user } = useAuth();
+
   return (
     <Container className="py-12 sm:py-16">
       <div className="mx-auto max-w-3xl">
@@ -59,12 +62,20 @@ export default function Terms() {
         </div>
 
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button as={Link} to="/register">
-            Back to Sign up
-          </Button>
-          <Button as={Link} to="/" variant="outline">
-            Back to Home
-          </Button>
+          {user ? (
+            <Button as={Link} to="/dashboard">
+              Back to dashboard
+            </Button>
+          ) : (
+            <>
+              <Button as={Link} to="/register">
+                Back to Sign up
+              </Button>
+              <Button as={Link} to="/" variant="outline">
+                Back to Home
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </Container>
