@@ -1,21 +1,24 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import AuthCard from "../components/auth/AuthCard";
 import Alert from "../components/ui/Alert";
 import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
+import { useAuth } from "../hooks/useAuth";
 import { validateLogin } from "../utils/validators";
 
 export default function Login() {
+  const { login } = useAuth();
+  const location = useLocation();
   const [form, setForm] = useState({
     email: "",
     password: "",
     rememberMe: false,
   });
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState({ type: "", message: "" });
-  const [loading, setLoading] = useState(false);
+  const [serverError, setServerError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
@@ -27,41 +30,21 @@ export default function Login() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setStatus({ type: "", message: "" });
+    setServerError("");
     const nextErrors = validateLogin(form);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    setLoading(true);
+    setSubmitting(true);
     try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          email: form.email,
-          password: form.password,
-        }),
+      await login({
+        email: form.email.trim(),
+        password: form.password,
       });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setStatus({
-          type: "error",
-          message: data.message || "Unable to sign in",
-        });
-        return;
-      }
-      setStatus({
-        type: "success",
-        message: `Welcome back, ${data.user?.full_name || "coder"}!`,
-      });
-    } catch {
-      setStatus({
-        type: "error",
-        message: "Could not reach the server. Please try again.",
-      });
+    } catch (error) {
+      setServerError(error.message);
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   }
 
@@ -79,7 +62,12 @@ export default function Login() {
       }
     >
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-        <Alert type={status.type}>{status.message}</Alert>
+        {location.state?.registered && (
+          <Alert type="success">
+            Account created successfully. You can sign in now.
+          </Alert>
+        )}
+        <Alert>{serverError}</Alert>
 
         <Input
           id="email"
@@ -115,8 +103,8 @@ export default function Login() {
           Remember me
         </label>
 
-        <Button type="submit" disabled={loading} className="mt-1 w-full">
-          {loading ? "Signing in..." : "Sign In →"}
+        <Button type="submit" disabled={submitting} className="mt-1 w-full">
+          {submitting ? "Signing in..." : "Sign In →"}
         </Button>
       </form>
     </AuthCard>

@@ -5,9 +5,11 @@ import Alert from "../components/ui/Alert";
 import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
+import { useAuth } from "../hooks/useAuth";
 import { validateRegister } from "../utils/validators";
 
 export default function Register() {
+  const { register } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "",
@@ -17,8 +19,8 @@ export default function Register() {
     acceptTerms: false,
   });
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState({ type: "", message: "" });
-  const [loading, setLoading] = useState(false);
+  const [serverError, setServerError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
@@ -30,43 +32,23 @@ export default function Register() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setStatus({ type: "", message: "" });
+    setServerError("");
     const nextErrors = validateRegister(form);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    setLoading(true);
+    setSubmitting(true);
     try {
-      const response = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          full_name: form.name,
-          email: form.email,
-          password: form.password,
-        }),
+      await register({
+        full_name: form.name.trim(),
+        email: form.email.trim(),
+        password: form.password,
       });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setStatus({
-          type: "error",
-          message: data.message || "Unable to create account",
-        });
-        return;
-      }
-      setStatus({
-        type: "success",
-        message: "Account created! Redirecting to sign in...",
-      });
-      setTimeout(() => navigate("/login"), 900);
-    } catch {
-      setStatus({
-        type: "error",
-        message: "Could not reach the server. Please try again.",
-      });
+      navigate("/login", { state: { registered: true } });
+    } catch (error) {
+      setServerError(error.message);
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   }
 
@@ -84,7 +66,7 @@ export default function Register() {
       }
     >
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-        <Alert type={status.type}>{status.message}</Alert>
+        <Alert>{serverError}</Alert>
 
         <Input
           id="name"
@@ -153,8 +135,8 @@ export default function Register() {
           )}
         </div>
 
-        <Button type="submit" disabled={loading} className="mt-1 w-full">
-          {loading ? "Creating account..." : "Create Account →"}
+        <Button type="submit" disabled={submitting} className="mt-1 w-full">
+          {submitting ? "Creating account..." : "Create Account →"}
         </Button>
       </form>
     </AuthCard>
