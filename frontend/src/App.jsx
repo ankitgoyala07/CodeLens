@@ -6,9 +6,14 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Terms from "./pages/Terms";
 import Dashboard from "./pages/Dashboard";
+import Challenges from "./pages/Challenges";
+import MyProjects from "./pages/MyProjects";
+import Settings from "./pages/Settings";
+import AdminUsers from "./pages/AdminUsers";
 import NotFound from "./pages/NotFound";
 import GuestRoute from "./routes/GuestRoute";
 import ProtectedRoute from "./routes/ProtectedRoute";
+import RoleRoute from "./routes/RoleRoute";
 
 export default function App() {
   return (
@@ -28,6 +33,13 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/challenges" element={<Challenges />} />
+          <Route path="/projects" element={<MyProjects />} />
+          <Route path="/settings" element={<Settings />} />
+
+          <Route element={<RoleRoute roles={["admin"]} />}>
+            <Route path="/admin/users" element={<AdminUsers />} />
+          </Route>
         </Route>
       </Route>
     </Routes>
