@@ -41,3 +41,27 @@ export async function createUser(fullName, email, passwordHash) {
   );
   return result.rows[0];
 }
+
+export async function upsertAdmin(fullName, email, passwordHash) {
+  await pool.query(
+    `INSERT INTO users (full_name, email, password_hash, role)
+     VALUES ($1, $2, $3, 'admin')
+     ON CONFLICT (email) DO UPDATE SET role = 'admin'`,
+    [fullName, email, passwordHash],
+  );
+}
+
+export async function findAllUsers() {
+  const result = await pool.query(
+    `SELECT ${PUBLIC_COLUMNS} FROM users ORDER BY user_id`,
+  );
+  return result.rows;
+}
+
+export async function updateRole(userId, role) {
+  const result = await pool.query(
+    `UPDATE users SET role = $1 WHERE user_id = $2 RETURNING ${PUBLIC_COLUMNS}`,
+    [role, userId],
+  );
+  return result.rows[0];
+}

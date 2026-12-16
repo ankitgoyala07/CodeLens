@@ -1,4 +1,6 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ALLOWED_DIFFICULTIES = ["Easy", "Medium", "Hard"];
+const ALLOWED_ROLES = ["admin", "user"];
 
 export function validateRegister(body) {
   const { email, password } = body ?? {};
@@ -38,6 +40,46 @@ export function validateLogin(body) {
     !password
   ) {
     return "Email and password are required";
+  }
+  if (!EMAIL_REGEX.test(email.trim())) {
+    return "Email is not valid";
+  }
+  return null;
+}
+
+export function validateChallenge(body) {
+  const { title, description, difficulty, category, points } = body ?? {};
+  if (
+    typeof title !== "string" ||
+    typeof description !== "string" ||
+    typeof difficulty !== "string" ||
+    typeof category !== "string"
+  ) {
+    return "Title, description, difficulty and category are required";
+  }
+  if (title.trim().length < 2 || title.trim().length > 150) {
+    return "Title must be between 2 and 150 characters";
+  }
+  if (description.trim().length < 10) {
+    return "Description must be at least 10 characters";
+  }
+  if (!ALLOWED_DIFFICULTIES.includes(difficulty.trim())) {
+    return "Difficulty must be Easy, Medium, or Hard";
+  }
+  if (category.trim().length < 2 || category.trim().length > 100) {
+    return "Category must be between 2 and 100 characters";
+  }
+  const numericPoints = Number(points);
+  if (!Number.isInteger(numericPoints) || numericPoints < 10 || numericPoints > 1000) {
+    return "Points must be a whole number between 10 and 1000";
+  }
+  return null;
+}
+
+export function validateRole(body) {
+  const { role } = body ?? {};
+  if (typeof role !== "string" || !ALLOWED_ROLES.includes(role.trim())) {
+    return "Role must be admin or user";
   }
   return null;
 }

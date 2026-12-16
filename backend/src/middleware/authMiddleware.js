@@ -21,14 +21,17 @@ export async function protect(req, res, next) {
   }
 
   req.user = user;
+  req.userId = user.user_id;
   next();
 }
 
-export function requireRole(...roles) {
+export function authorize(...roles) {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {
-      throw new AppError("Forbidden", 403);
+      throw new AppError("You do not have permission to do this", 403);
     }
     next();
   };
 }
+
+export const requireRole = authorize;
