@@ -26,10 +26,10 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-800/80 bg-surface-950/90 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-slate-800 bg-surface-950">
       <Container className="flex h-16 items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5 text-lg font-bold text-white">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-brand-400/30 bg-surface-900">
+          <span className="flex h-8 w-8 items-center justify-center border border-brand-400 bg-surface-900">
             <svg viewBox="0 0 24 24" className="h-4 w-4 text-brand-400" fill="none">
               <path
                 d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5"
@@ -93,7 +93,7 @@ export default function Navbar() {
 
         <button
           type="button"
-          className="min-h-11 rounded-lg px-4 text-sm font-semibold text-slate-200 hover:bg-slate-800 md:hidden"
+          className="min-h-10 px-3 text-sm font-semibold text-slate-200 hover:bg-slate-800 md:hidden"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
         >
@@ -110,7 +110,7 @@ export default function Navbar() {
                   key={link.label}
                   to={link.to}
                   onClick={closeMenu}
-                  className="rounded-lg px-3 py-3 text-base text-slate-200 hover:bg-slate-800"
+                  className="px-3 py-3 text-base text-slate-200 hover:bg-slate-800"
                 >
                   {link.label}
                 </Link>
@@ -119,7 +119,7 @@ export default function Navbar() {
                   key={link.label}
                   href={link.href}
                   onClick={closeMenu}
-                  className="rounded-lg px-3 py-3 text-base text-slate-200 hover:bg-slate-800"
+                  className="px-3 py-3 text-base text-slate-200 hover:bg-slate-800"
                 >
                   {link.label}
                 </a>

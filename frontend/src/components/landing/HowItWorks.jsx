@@ -19,7 +19,7 @@ export default function HowItWorks() {
   return (
     <section
       id="how"
-      className="scroll-mt-16 border-y border-slate-800/70 bg-surface-900/50 py-16 sm:py-20"
+      className="scroll-mt-16 border-y border-slate-800 bg-surface-900 py-16 sm:py-20"
     >
       <Container>
         <h2 className="text-center text-3xl font-bold text-white sm:text-4xl">
@@ -28,7 +28,7 @@ export default function HowItWorks() {
         <div className="mt-10 grid gap-8 md:grid-cols-3">
           {steps.map((step, index) => (
             <div key={step.title} className="text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-400 text-lg font-bold text-slate-950">
+              <div className="mx-auto flex h-10 w-10 items-center justify-center border border-brand-400 text-base font-semibold text-brand-400">
                 {index + 1}
               </div>
               <h3 className="mt-4 text-lg font-semibold text-white">

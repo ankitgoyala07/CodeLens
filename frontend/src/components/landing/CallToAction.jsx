@@ -6,7 +6,7 @@ export default function CallToAction() {
   return (
     <section className="py-16 sm:py-20">
       <Container>
-        <div className="rounded-3xl border border-brand-400/30 bg-gradient-to-r from-surface-900 via-surface-800 to-surface-900 px-6 py-12 text-center sm:px-12">
+        <div className="border border-slate-700 bg-surface-900 px-6 py-10 text-center sm:px-12">
           <h2 className="text-3xl font-bold text-white sm:text-4xl">
             Ready to start building?
           </h2>
