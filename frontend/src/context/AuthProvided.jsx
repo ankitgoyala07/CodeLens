@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { AuthContext } from "./AuthContext";
 import {
+  changeUserPassword,
+  removeUserProfilePicture,
+  updateUserProfile,
+  uploadUserProfilePicture,
+} from "../api/profile";
+import {
   getCurrentUser,
   loginUser,
   logoutUser,
@@ -33,11 +39,44 @@ export default function AuthProvider({ children }) {
     setUser(null);
   }
 
+  async function saveProfile(fullName) {
+    const data = await updateUserProfile(fullName);
+    setUser(data.user);
+    return data;
+  }
+
+  async function uploadProfilePicture(file) {
+    const data = await uploadUserProfilePicture(file);
+    setUser(data.user);
+    return data;
+  }
+
+  async function deleteProfilePicture() {
+    const data = await removeUserProfilePicture();
+    setUser(data.user);
+    return data;
+  }
+
+  async function updatePassword(payload) {
+    return changeUserPassword(payload);
+  }
+
   const isAdmin = user?.role === "admin";
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, isAdmin, login, register, logout }}
+      value={{
+        user,
+        loading,
+        isAdmin,
+        login,
+        register,
+        logout,
+        saveProfile,
+        uploadProfilePicture,
+        deleteProfilePicture,
+        updatePassword,
+      }}
     >
       {children}
     </AuthContext.Provider>
