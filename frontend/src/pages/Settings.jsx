@@ -2,10 +2,9 @@ import { useState } from "react";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 import Alert from "../components/ui/Alert";
-import { useAuth } from "../hooks/useAuth";
+import AccountProfile from "../components/settings/AccountProfile";
 
 export default function Settings() {
-  const { user } = useAuth();
   const [fontFamily, setFontFamily] = useState("JetBrains Mono");
   const [fontSize, setFontSize] = useState("14px");
   const [tabSize, setTabSize] = useState("2 Spaces");
@@ -211,24 +210,7 @@ export default function Settings() {
         </div>
 
         <div className="flex flex-col gap-6">
-          <Card className="bg-surface-900">
-            <h2 className="text-base font-semibold text-white">
-              Account Profile
-            </h2>
-            <p className="mt-1 text-xs text-slate-400">
-              Signed-in CodeLens account details.
-            </p>
-
-            <div className="mt-5 rounded border border-slate-800 bg-surface-950 p-4">
-              <p className="text-sm font-semibold text-white">
-                {user?.full_name}
-              </p>
-              <p className="mt-0.5 text-xs text-slate-400">{user?.email}</p>
-              <span className="mt-3 inline-block rounded border border-brand-400/30 bg-brand-400/10 px-2 py-0.5 text-[11px] font-semibold text-brand-400 uppercase">
-                Role: {user?.role}
-              </span>
-            </div>
-          </Card>
+          <AccountProfile />
         </div>
       </div>
     </div>
