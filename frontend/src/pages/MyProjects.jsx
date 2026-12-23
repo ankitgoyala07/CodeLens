@@ -12,7 +12,7 @@ export default function MyProjects() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold tracking-wider text-brand-400 uppercase">
-            Workspaces &middot; Repository
+            Workspace
           </p>
           <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
             My Projects
@@ -32,22 +32,24 @@ export default function MyProjects() {
         <div className="flex gap-2">
           <button
             type="button"
+            aria-pressed={filter === "all"}
             onClick={() => setFilter("all")}
-            className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
+            className={`rounded border px-3.5 py-2 text-xs font-semibold transition-colors ${
               filter === "all"
                 ? "border-brand-400 bg-brand-400/15 text-brand-400"
-                : "border-slate-800 bg-[#0b1220] text-slate-400 hover:text-slate-200"
+                : "border-slate-800 bg-surface-900 text-slate-400 hover:text-slate-200"
             }`}
           >
             All Projects (0)
           </button>
           <button
             type="button"
+            aria-pressed={filter === "starred"}
             onClick={() => setFilter("starred")}
-            className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
+            className={`rounded border px-3.5 py-2 text-xs font-semibold transition-colors ${
               filter === "starred"
                 ? "border-brand-400 bg-brand-400/15 text-brand-400"
-                : "border-slate-800 bg-[#0b1220] text-slate-400 hover:text-slate-200"
+                : "border-slate-800 bg-surface-900 text-slate-400 hover:text-slate-200"
             }`}
           >
             Starred Only
@@ -55,16 +57,17 @@ export default function MyProjects() {
         </div>
 
         <input
+          aria-label="Filter projects by name"
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Filter projects by name..."
-          className="min-h-10 w-full rounded-lg border border-slate-800 bg-[#0b1220] px-3.5 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-brand-400 sm:w-64"
+          className="min-h-10 w-full rounded border border-slate-800 bg-surface-900 px-3.5 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-brand-400 sm:w-64"
         />
       </div>
 
-      <Card className="mt-8 border-dashed border-slate-800 bg-[#0b1220]/70 py-16 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-slate-800 bg-surface-900 text-brand-400">
+      <Card className="mt-8 border-dashed border-slate-800 bg-surface-900/70 py-16 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded border border-slate-800 bg-surface-900 text-brand-400">
           <svg
             viewBox="0 0 24 24"
             className="h-5 w-5"
@@ -82,8 +85,7 @@ export default function MyProjects() {
           No saved projects yet
         </h2>
         <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-400">
-          Once project workspaces are enabled, your HTML, CSS, and JavaScript
-          builds will appear here.
+          Your saved HTML, CSS and JavaScript projects will appear here.
         </p>
         <div className="mt-6 flex justify-center">
           <Button as={Link} to="/challenges" variant="outline">

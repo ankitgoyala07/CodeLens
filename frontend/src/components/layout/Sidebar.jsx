@@ -74,10 +74,10 @@ export default function Sidebar({ open = false, onClose }) {
   }
 
   const navLinkClass = ({ isActive }) =>
-    `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+    `flex items-center gap-3 rounded px-3.5 py-2.5 text-sm font-medium transition-colors ${
       isActive
-        ? "border border-brand-400/35 bg-brand-400/10 text-brand-400"
-        : "border border-transparent text-slate-400 hover:bg-slate-800/60 hover:text-slate-100"
+        ? "border border-brand-400/40 bg-surface-800 text-brand-400"
+        : "border border-transparent text-slate-400 hover:bg-surface-800 hover:text-slate-100"
     }`;
 
   return (
@@ -91,8 +91,8 @@ export default function Sidebar({ open = false, onClose }) {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-slate-800/80 bg-[#080e1a] px-4 py-5 transition-transform duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0 ${
-          open ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-slate-800 bg-surface-900 px-4 py-5 transition-transform duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0 ${
+          open ? "visible translate-x-0" : "invisible -translate-x-full md:visible"
         }`}
       >
         <div className="flex items-center justify-between px-2">
@@ -101,7 +101,7 @@ export default function Sidebar({ open = false, onClose }) {
             onClick={onClose}
             className="flex items-center gap-2.5 text-lg font-bold text-white"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-brand-400/30 bg-surface-900">
+            <span className="flex h-8 w-8 items-center justify-center rounded border border-brand-400/30 bg-surface-900">
               <svg viewBox="0 0 24 24" className="h-4 w-4 text-brand-400" fill="none">
                 <path
                   d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5"
@@ -119,7 +119,7 @@ export default function Sidebar({ open = false, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white md:hidden"
+            className="rounded p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white md:hidden"
             aria-label="Close sidebar"
           >
             ✕
@@ -167,7 +167,7 @@ export default function Sidebar({ open = false, onClose }) {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-slate-400 transition-colors hover:bg-slate-800/60 hover:text-red-300"
+            className="flex items-center gap-3 rounded border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-slate-400 transition-colors hover:bg-surface-800 hover:text-red-300"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" strokeLinecap="round" strokeLinejoin="round" />
@@ -175,10 +175,9 @@ export default function Sidebar({ open = false, onClose }) {
             <span>Logout</span>
           </button>
 
-          <div className="mt-3 flex items-center gap-3 rounded-xl border border-slate-800 bg-surface-900/80 p-2.5">
-            <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-400/15 text-xs font-bold text-brand-400">
+          <div className="mt-3 flex items-center gap-3 rounded border border-slate-800 bg-surface-950 p-2.5">
+            <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded bg-surface-800 text-xs font-bold text-brand-400">
               {getInitials(user?.full_name)}
-              <span className="absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#080e1a] bg-emerald-400" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-white">

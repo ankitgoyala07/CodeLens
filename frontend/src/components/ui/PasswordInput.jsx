@@ -28,8 +28,9 @@ export default function PasswordInput({
           id={id}
           type={visible ? "text" : "password"}
           aria-invalid={error ? "true" : "false"}
-          className={`min-h-11 w-full rounded-lg border bg-surface-950/70 pr-11 pl-3.5 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-brand-400 focus:ring-2 focus:ring-brand-400/20 ${
-            error ? "border-red-500" : "border-slate-700/80"
+          aria-describedby={id && (error || hint) ? `${id}-message` : undefined}
+          className={`min-h-11 w-full rounded border bg-surface-950 pr-11 pl-3.5 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30 ${
+            error ? "border-red-500" : "border-slate-700"
           } ${className}`}
           {...props}
         />
@@ -51,8 +52,8 @@ export default function PasswordInput({
           )}
         </button>
       </div>
-      {hint && !error && <p className="text-xs text-slate-400">{hint}</p>}
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {hint && !error && <p id={`${id}-message`} className="text-xs text-slate-400">{hint}</p>}
+      {error && <p id={`${id}-message`} className="text-xs text-red-400">{error}</p>}
     </div>
   );
 }

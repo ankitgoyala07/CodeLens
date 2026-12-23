@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import Container from "../components/layout/Container";
-import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import { useAuth } from "../hooks/useAuth";
 
@@ -40,7 +39,7 @@ export default function Terms() {
         <p className="text-xs font-semibold tracking-wider text-brand-400 uppercase">
           Legal &amp; Platform Policy
         </p>
-        <h1 className="mt-2 text-3xl font-extrabold text-white sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-bold text-white sm:text-4xl">
           Terms &amp; Conditions
         </h1>
         <p className="mt-3 text-sm text-slate-400">
@@ -50,14 +49,14 @@ export default function Terms() {
 
         <div className="mt-8 flex flex-col gap-4">
           {sections.map((section) => (
-            <Card key={section.title}>
+            <section key={section.title} className="border-t border-slate-800 pt-4">
               <h2 className="text-lg font-semibold text-white">
                 {section.title}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-400">
                 {section.body}
               </p>
-            </Card>
+            </section>
           ))}
         </div>
 

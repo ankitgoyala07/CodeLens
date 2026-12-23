@@ -26,20 +26,18 @@ const features = [
 
 export default function Features() {
   return (
-    <section id="features" className="scroll-mt-16 py-16 sm:py-20">
+    <section id="features" className="scroll-mt-16 py-12 sm:py-16">
       <Container>
-        <h2 className="text-center text-3xl font-bold text-white sm:text-4xl">
-          Everything beginners need to code
+        <h2 className="text-2xl font-bold text-white sm:text-3xl">
+          Editor features
         </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-slate-400">
-          CodeLens combines a real-time editor, error explanations, projects, and
-          coding challenges in one place.
+        <p className="mt-2 max-w-2xl text-slate-400">
+          Tools for writing, checking and practicing web code.
         </p>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map((feature, index) => (
+        <div className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+          {features.map((feature) => (
             <FeatureCard
               key={feature.title}
-              number={index + 1}
               title={feature.title}
               description={feature.description}
             />

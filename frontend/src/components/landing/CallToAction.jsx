@@ -4,24 +4,17 @@ import Button from "../ui/Button";
 
 export default function CallToAction() {
   return (
-    <section className="py-16 sm:py-20">
-      <Container>
-        <div className="border border-slate-700 bg-surface-900 px-6 py-10 text-center sm:px-12">
-          <h2 className="text-3xl font-bold text-white sm:text-4xl">
-            Ready to start building?
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-slate-300">
-            Create your free CodeLens account and start writing, testing, and
-            debugging code directly in your browser.
+    <section className="py-10 sm:py-12">
+      <Container className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-2xl font-bold text-white">Start your first project</h2>
+          <p className="mt-1 text-sm text-slate-400">
+            Create an account to use the editor and explore coding challenges.
           </p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Button as={Link} to="/register">
-              Create an account &rarr;
-            </Button>
-            <Button as={Link} to="/login" variant="outline">
-              Sign in
-            </Button>
-          </div>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Button as={Link} to="/register">Create an account</Button>
+          <Button as={Link} to="/login" variant="outline">Login</Button>
         </div>
       </Container>
     </section>

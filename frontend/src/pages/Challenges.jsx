@@ -97,7 +97,7 @@ export default function Challenges() {
           <p className="mt-1 text-sm text-slate-400">
             {isAdmin
               ? `Manage platform challenges (${challenges.length} shown)`
-              : `Sharpen your HTML, CSS, and JavaScript skills (${challenges.length} available)`}
+              : `Browse HTML, CSS and JavaScript tasks (${challenges.length} available)`}
           </p>
         </div>
 
@@ -140,11 +140,12 @@ export default function Challenges() {
               <button
                 key={level}
                 type="button"
+                aria-pressed={difficulty === level}
                 onClick={() => setDifficulty(level)}
-                className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                className={`rounded border px-3.5 py-2 text-xs font-semibold transition-colors ${
                   difficulty === level
                     ? "border-brand-400 bg-brand-400/15 text-brand-400"
-                    : "border-slate-800 bg-[#0b1220] text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                    : "border-slate-800 bg-surface-900 text-slate-400 hover:border-slate-700 hover:text-slate-200"
                 }`}
               >
                 {level}

@@ -17,7 +17,7 @@ export default function ChallengeCard({
   const [confirming, setConfirming] = useState(false);
 
   return (
-    <Card className="flex flex-col justify-between bg-[#0b1220]">
+    <Card className="flex flex-col justify-between bg-surface-900">
       <div>
         <div className="flex items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">

@@ -13,6 +13,12 @@
   --color-surface-800: #131f35;
 }
 
-html {
-  scroll-behavior: smooth;
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-brand-400);
+  outline-offset: 2px;
 }

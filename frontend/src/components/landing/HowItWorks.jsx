@@ -3,43 +3,36 @@ import Container from "../layout/Container";
 const steps = [
   {
     title: "Create an account",
-    text: "Sign up in seconds to save your projects, preferences, and learning progress.",
+    text: "Sign up to keep your projects and learning progress together.",
   },
   {
-    title: "Code with live preview",
-    text: "Build HTML, CSS, and JavaScript projects with real-time rendering and error hints.",
+    title: "Write and preview",
+    text: "Edit HTML, CSS and JavaScript and see the result in the preview.",
   },
   {
-    title: "Solve challenges",
-    text: "Complete graded tasks across Easy, Medium, and Hard tracks to level up.",
+    title: "Try a challenge",
+    text: "Choose an Easy, Medium or Hard task and use the hints to work through it.",
   },
 ];
 
 export default function HowItWorks() {
   return (
-    <section
-      id="how"
-      className="scroll-mt-16 border-y border-slate-800 bg-surface-900 py-16 sm:py-20"
-    >
+    <section id="how" className="scroll-mt-16 border-y border-slate-800 bg-surface-900 py-12 sm:py-16">
       <Container>
-        <h2 className="text-center text-3xl font-bold text-white sm:text-4xl">
-          How CodeLens works
-        </h2>
-        <div className="mt-10 grid gap-8 md:grid-cols-3">
+        <h2 className="text-2xl font-bold text-white sm:text-3xl">How CodeLens works</h2>
+        <ol className="mt-6 grid gap-6 md:grid-cols-3">
           {steps.map((step, index) => (
-            <div key={step.title} className="text-center">
-              <div className="mx-auto flex h-10 w-10 items-center justify-center border border-brand-400 text-base font-semibold text-brand-400">
+            <li key={step.title} className="flex items-start gap-3">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-slate-700 text-sm font-semibold text-brand-400">
                 {index + 1}
+              </span>
+              <div>
+                <h3 className="text-base font-semibold text-white">{step.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate-400">{step.text}</p>
               </div>
-              <h3 className="mt-4 text-lg font-semibold text-white">
-                {step.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                {step.text}
-              </p>
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </Container>
     </section>
   );

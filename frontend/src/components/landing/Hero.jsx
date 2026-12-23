@@ -4,45 +4,33 @@ import Button from "../ui/Button";
 
 export default function Hero() {
   return (
-    <section
-      id="top"
-      className="border-b border-slate-800 bg-surface-900"
-    >
-      <Container className="py-16 text-center sm:py-24">
-        <p className="text-xs font-semibold tracking-wide text-brand-400 uppercase">
-          Interactive Code Editor Web
-        </p>
-        <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-bold text-white sm:text-5xl">
-          Write, test, and master web code in one workspace
-        </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-base text-slate-400 sm:text-lg">
-          CodeLens helps learners write HTML, CSS, and JavaScript with instant
-          live preview, beginner-friendly error explanations, and structured
-          coding challenges.
-        </p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <Button as={Link} to="/register" className="sm:min-w-44">
-            Start coding free &rarr;
-          </Button>
-          <Button as="a" href="#features" variant="outline">
-            Explore features
-          </Button>
+    <section id="top" className="border-b border-slate-800 bg-surface-900">
+      <Container className="grid items-center gap-8 py-12 md:grid-cols-2 md:gap-10 lg:py-20">
+        <div className="max-w-xl">
+          <p className="text-sm font-semibold text-brand-400">CodeLens editor</p>
+          <h1 className="mt-3 text-4xl leading-tight font-bold text-white lg:text-5xl">
+            Practice web development in your browser
+          </h1>
+          <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-300">
+            Write HTML, CSS and JavaScript, see your changes in a live preview,
+            and work through coding challenges at your own pace.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button as={Link} to="/register">Create an account</Button>
+            <Button as="a" href="#features" variant="outline">Explore features</Button>
+          </div>
         </div>
 
-        <div className="mx-auto mt-12 max-w-3xl overflow-hidden border border-slate-700 bg-surface-950 text-left">
-          <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2.5 text-xs text-slate-400">
-            <div className="flex items-center gap-2">
-              <span className="ml-2 font-mono text-slate-300">index.html</span>
-            </div>
-            <span className="font-mono text-brand-400">
-              Live Preview Ready
-            </span>
+        <div className="min-w-0 border border-slate-700 bg-surface-950">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 px-4 py-3 text-xs">
+            <span className="font-mono text-slate-300">index.html</span>
+            <span className="text-slate-400">Editor example</span>
           </div>
-          <pre className="overflow-x-auto p-5 font-mono text-xs leading-6 text-slate-300 sm:text-sm">
-            <code>{`<div class="workspace">
+          <pre className="overflow-x-auto px-4 py-5 font-mono text-xs leading-6 text-slate-300 sm:text-sm">
+            <code>{`<main>
   <h1>Hello, CodeLens!</h1>
-  <p>Edit HTML, CSS & JS and see instant results.</p>
-</div>`}</code>
+  <p>My first web page.</p>
+</main>`}</code>
           </pre>
         </div>
       </Container>

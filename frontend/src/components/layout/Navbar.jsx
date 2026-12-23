@@ -82,10 +82,10 @@ export default function Navbar() {
           ) : (
             <>
               <Button as={Link} to="/login" variant="ghost">
-                Sign in
+                Login
               </Button>
               <Button as={Link} to="/register">
-                Get started
+                Signup
               </Button>
             </>
           )}
@@ -149,10 +149,10 @@ export default function Navbar() {
                     variant="outline"
                     onClick={closeMenu}
                   >
-                    Sign in
+                    Login
                   </Button>
                   <Button as={Link} to="/register" onClick={closeMenu}>
-                    Get started
+                    Signup
                   </Button>
                 </>
               )}

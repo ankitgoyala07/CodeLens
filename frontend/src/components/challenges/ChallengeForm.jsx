@@ -55,7 +55,7 @@ export default function ChallengeForm({
   }
 
   return (
-    <Card className="bg-[#0b1220]">
+    <Card className="bg-surface-900">
       <h2 className="text-lg font-semibold text-white">{title}</h2>
       <form
         onSubmit={handleSubmit}
@@ -98,7 +98,7 @@ export default function ChallengeForm({
               name="difficulty"
               value={form.difficulty}
               onChange={handleChange}
-              className="min-h-11 w-full rounded-lg border border-slate-700/80 bg-surface-950/70 px-3.5 text-sm text-slate-100 outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-400/20"
+              className="min-h-11 w-full rounded border border-slate-700 bg-surface-950 px-3.5 text-sm text-slate-100 outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-400/20"
             >
               <option value="Easy">Easy</option>
               <option value="Medium">Medium</option>
@@ -136,8 +136,8 @@ export default function ChallengeForm({
             placeholder="Describe the challenge task and requirements..."
             value={form.description}
             onChange={handleChange}
-            className={`w-full rounded-lg border bg-surface-950/70 px-3.5 py-2.5 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-brand-400 focus:ring-2 focus:ring-brand-400/20 ${
-              errors.description ? "border-red-500" : "border-slate-700/80"
+            className={`w-full rounded border bg-surface-950 px-3.5 py-2.5 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-brand-400 focus:ring-2 focus:ring-brand-400/20 ${
+              errors.description ? "border-red-500" : "border-slate-700"
             }`}
           />
           {errors.description && (

@@ -33,7 +33,7 @@ export default function Settings() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold tracking-wider text-brand-400 uppercase">
-            Preferences / Workspace
+            Workspace settings
           </p>
           <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
             Settings
@@ -60,19 +60,16 @@ export default function Settings() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
-          <Card className="bg-[#0b1220]">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+          <Card className="bg-surface-900">
+            <div className="border-b border-slate-800 pb-4">
               <div>
                 <h2 className="text-base font-semibold text-white">
                   Editor &amp; Code Preferences
                 </h2>
                 <p className="text-xs text-slate-400">
-                  Configure typography, indentation, and formatting triggers.
+                  Set the font, indentation and save options.
                 </p>
               </div>
-              <span className="rounded border border-brand-400/30 bg-brand-400/10 px-2.5 py-0.5 text-xs font-semibold text-brand-400">
-                Active Profile
-              </span>
             </div>
 
             <div className="mt-5 flex flex-col gap-5">
@@ -84,9 +81,10 @@ export default function Settings() {
                   </p>
                 </div>
                 <select
+                  aria-label="Font family"
                   value={fontFamily}
                   onChange={(e) => setFontFamily(e.target.value)}
-                  className="min-h-10 rounded-lg border border-slate-700 bg-surface-950 px-3 text-sm text-slate-100 outline-none focus:border-brand-400"
+                  className="min-h-10 rounded border border-slate-700 bg-surface-950 px-3 text-sm text-slate-100 outline-none focus:border-brand-400"
                 >
                   <option value="JetBrains Mono">JetBrains Mono</option>
                   <option value="Fira Code">Fira Code</option>
@@ -98,7 +96,7 @@ export default function Settings() {
                 <div>
                   <p className="text-sm font-medium text-white">Font Size</p>
                   <p className="text-xs text-slate-400">
-                    Adjust optical balance for code lines
+                    Text size in the editor
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -106,8 +104,9 @@ export default function Settings() {
                     <button
                       key={size}
                       type="button"
+                      aria-pressed={fontSize === size}
                       onClick={() => setFontSize(size)}
-                      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                      className={`rounded border px-3 py-1.5 text-xs font-semibold ${
                         fontSize === size
                           ? "border-brand-400 bg-brand-400/15 text-brand-400"
                           : "border-slate-700 bg-surface-950 text-slate-400"
@@ -133,8 +132,9 @@ export default function Settings() {
                     <button
                       key={spaces}
                       type="button"
+                      aria-pressed={tabSize === spaces}
                       onClick={() => setTabSize(spaces)}
-                      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                      className={`rounded border px-3 py-1.5 text-xs font-semibold ${
                         tabSize === spaces
                           ? "border-brand-400 bg-brand-400/15 text-brand-400"
                           : "border-slate-700 bg-surface-950 text-slate-400"
@@ -180,7 +180,7 @@ export default function Settings() {
             </div>
           </Card>
 
-          <Card className="bg-[#0b1220]">
+          <Card className="bg-surface-900">
             <h2 className="text-base font-semibold text-white">
               Appearance &amp; Theme
             </h2>
@@ -192,16 +192,17 @@ export default function Settings() {
                 <button
                   key={option}
                   type="button"
+                  aria-pressed={theme === option}
                   onClick={() => setTheme(option)}
-                  className={`rounded-xl border p-4 text-left transition-colors ${
+                  className={`rounded border p-4 text-left transition-colors ${
                     theme === option
                       ? "border-brand-400 bg-brand-400/10"
-                      : "border-slate-800 bg-surface-950/70 hover:border-slate-700"
+                      : "border-slate-800 bg-surface-950 hover:border-slate-700"
                   }`}
                 >
                   <p className="text-sm font-semibold text-white">{option}</p>
                   <p className="mt-1 text-xs text-slate-400">
-                    {theme === option ? "Active selection" : "Click to preview"}
+                    {theme === option ? "Active selection" : "Select theme"}
                   </p>
                 </button>
               ))}
@@ -210,7 +211,7 @@ export default function Settings() {
         </div>
 
         <div className="flex flex-col gap-6">
-          <Card className="bg-[#0b1220]">
+          <Card className="bg-surface-900">
             <h2 className="text-base font-semibold text-white">
               Account Profile
             </h2>
@@ -218,7 +219,7 @@ export default function Settings() {
               Signed-in CodeLens account details.
             </p>
 
-            <div className="mt-5 rounded-xl border border-slate-800 bg-surface-950/70 p-4">
+            <div className="mt-5 rounded border border-slate-800 bg-surface-950 p-4">
               <p className="text-sm font-semibold text-white">
                 {user?.full_name}
               </p>
