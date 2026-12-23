@@ -83,3 +83,39 @@ export function validateRole(body) {
   }
   return null;
 }
+
+export function validateProfileUpdate(body) {
+  const fullName = body?.full_name;
+  if (typeof fullName !== "string" || !fullName.trim()) {
+    return "Username is required";
+  }
+  if (fullName.trim().length < 2 || fullName.trim().length > 100) {
+    return "Username must be between 2 and 100 characters";
+  }
+  return null;
+}
+
+export function validateChangePassword(body) {
+  const { currentPassword, newPassword, confirmPassword } = body ?? {};
+  if (
+    typeof currentPassword !== "string" ||
+    typeof newPassword !== "string" ||
+    !currentPassword ||
+    !newPassword
+  ) {
+    return "Current password and new password are required";
+  }
+  if (newPassword.length < 8) {
+    return "New password must be at least 8 characters";
+  }
+  if (newPassword.length > 72) {
+    return "New password must be at most 72 characters";
+  }
+  if (confirmPassword !== undefined && newPassword !== confirmPassword) {
+    return "New password and confirmation do not match";
+  }
+  if (newPassword === currentPassword) {
+    return "New password must be different from current password";
+  }
+  return null;
+}

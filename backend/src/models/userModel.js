@@ -15,7 +15,8 @@ export async function createUsersTable() {
   `);
 }
 
-const PUBLIC_COLUMNS = "user_id, full_name, email, role, profile_image, created_at";
+const PUBLIC_COLUMNS =
+  "user_id, full_name, email, role, profile_image, created_at";
 
 export async function findByEmail(email) {
   const result = await pool.query("SELECT * FROM users WHERE email = $1", [
@@ -29,6 +30,13 @@ export async function findById(userId) {
     `SELECT ${PUBLIC_COLUMNS} FROM users WHERE user_id = $1`,
     [userId],
   );
+  return result.rows[0];
+}
+
+export async function findByIdWithPassword(userId) {
+  const result = await pool.query("SELECT * FROM users WHERE user_id = $1", [
+    userId,
+  ]);
   return result.rows[0];
 }
 
@@ -64,4 +72,27 @@ export async function updateRole(userId, role) {
     [role, userId],
   );
   return result.rows[0];
+}
+
+export async function updateProfileName(userId, fullName) {
+  const result = await pool.query(
+    `UPDATE users SET full_name = $1 WHERE user_id = $2 RETURNING ${PUBLIC_COLUMNS}`,
+    [fullName, userId],
+  );
+  return result.rows[0];
+}
+
+export async function updateProfileImage(userId, profileImage) {
+  const result = await pool.query(
+    `UPDATE users SET profile_image = $1 WHERE user_id = $2 RETURNING ${PUBLIC_COLUMNS}`,
+    [profileImage, userId],
+  );
+  return result.rows[0];
+}
+
+export async function updatePasswordHash(userId, passwordHash) {
+  await pool.query(
+    "UPDATE users SET password_hash = $1 WHERE user_id = $2",
+    [passwordHash, userId],
+  );
 }
