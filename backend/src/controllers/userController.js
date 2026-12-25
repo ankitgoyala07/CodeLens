@@ -1,13 +1,13 @@
-import fs from "node:fs";
-import path from "node:path";
 import bcrypt from "bcryptjs";
 import { AppError } from "../utils/AppError.js";
+import { removeUpload } from "../utils/files.js";
 import {
   validateChangePassword,
   validateProfileUpdate,
   validateRole,
 } from "../utils/validator.js";
 import {
+  deleteUserById,
   findAllUsers,
   findById,
   findByIdWithPassword,
@@ -17,23 +17,12 @@ import {
   updateRole,
 } from "../models/userModel.js";
 
-const PROFILES_DIR = path.resolve("uploads/profiles");
-
 function parseId(value) {
   const id = Number(value);
   if (!Number.isInteger(id) || id < 1) {
     throw new AppError("Invalid user id", 400);
   }
   return id;
-}
-
-function removeStoredFile(imageUrl) {
-  if (!imageUrl || !imageUrl.startsWith("/uploads/profiles/")) return;
-  const filename = path.basename(imageUrl);
-  const filePath = path.join(PROFILES_DIR, filename);
-  if (fs.existsSync(filePath)) {
-    fs.unlinkSync(filePath);
-  }
 }
 
 export async function getUsers(req, res) {
@@ -56,6 +45,20 @@ export async function changeUserRole(req, res) {
     throw new AppError("User not found", 404);
   }
   res.json(user);
+}
+
+export async function deleteUser(req, res) {
+  const id = parseId(req.params.id);
+  if (id === req.userId) {
+    throw new AppError("You cannot delete your own account", 400);
+  }
+
+  const user = await deleteUserById(id);
+  if (!user) {
+    throw new AppError("User not found", 404);
+  }
+  await removeUpload(user.profile_image);
+  res.json({ message: "User deleted", user });
 }
 
 export async function getProfile(req, res) {
@@ -84,19 +87,26 @@ export async function uploadProfilePicture(req, res) {
     throw new AppError("Please select an image file (JPG, PNG, or WEBP)", 400);
   }
 
-  const existingUser = await findById(req.userId);
-  if (!existingUser) {
-    removeStoredFile(`/uploads/profiles/${req.file.filename}`);
-    throw new AppError("User not found", 404);
-  }
+  const newImage = `/uploads/profiles/${req.file.filename}`;
+  try {
+    const existingUser = await findById(req.userId);
+    if (!existingUser) {
+      throw new AppError("User not found", 404);
+    }
 
-  const imagePath = `/uploads/profiles/${req.file.filename}`;
-  const user = await updateProfileImage(req.userId, imagePath);
-  if (existingUser.profile_image && existingUser.profile_image !== imagePath) {
-    removeStoredFile(existingUser.profile_image);
-  }
+    const user = await updateProfileImage(req.userId, newImage);
+    if (
+      existingUser.profile_image &&
+      existingUser.profile_image !== newImage
+    ) {
+      await removeUpload(existingUser.profile_image);
+    }
 
-  res.json({ message: "Profile picture uploaded successfully", user });
+    res.json({ message: "Profile picture uploaded successfully", user });
+  } catch (err) {
+    await removeUpload(newImage);
+    throw err;
+  }
 }
 
 export async function deleteProfilePicture(req, res) {
@@ -105,7 +115,14 @@ export async function deleteProfilePicture(req, res) {
     throw new AppError("User not found", 404);
   }
 
-  removeStoredFile(existingUser.profile_image);
+  if (existingUser.role !== "admin") {
+    throw new AppError(
+      "Profile picture is mandatory for users. Upload a new picture to replace it.",
+      400,
+    );
+  }
+
+  await removeUpload(existingUser.profile_image);
   const user = await updateProfileImage(req.userId, null);
   res.json({ message: "Profile picture removed", user });
 }

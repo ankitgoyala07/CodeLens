@@ -40,12 +40,17 @@ export async function findByIdWithPassword(userId) {
   return result.rows[0];
 }
 
-export async function createUser(fullName, email, passwordHash) {
+export async function createUser(
+  fullName,
+  email,
+  passwordHash,
+  profileImage = null,
+) {
   const result = await pool.query(
-    `INSERT INTO users (full_name, email, password_hash)
-     VALUES ($1, $2, $3)
+    `INSERT INTO users (full_name, email, password_hash, profile_image)
+     VALUES ($1, $2, $3, $4)
      RETURNING ${PUBLIC_COLUMNS}`,
-    [fullName, email, passwordHash],
+    [fullName, email, passwordHash, profileImage],
   );
   return result.rows[0];
 }
@@ -95,4 +100,12 @@ export async function updatePasswordHash(userId, passwordHash) {
     "UPDATE users SET password_hash = $1 WHERE user_id = $2",
     [passwordHash, userId],
   );
+}
+
+export async function deleteUserById(userId) {
+  const result = await pool.query(
+    `DELETE FROM users WHERE user_id = $1 RETURNING ${PUBLIC_COLUMNS}`,
+    [userId],
+  );
+  return result.rows[0];
 }

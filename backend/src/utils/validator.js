@@ -119,3 +119,44 @@ export function validateChangePassword(body) {
   }
   return null;
 }
+
+export function validateProject(body) {
+  const name = body?.project_name;
+  if (typeof name !== "string" || name.trim().length < 2) {
+    return "Project name must be at least 2 characters";
+  }
+  if (name.trim().length > 150) {
+    return "Project name must be at most 150 characters";
+  }
+  if (
+    body?.description !== undefined &&
+    typeof body.description !== "string"
+  ) {
+    return "Description must be text";
+  }
+  return null;
+}
+
+export function validateSubmission(body) {
+  const { challenge_id: challengeId, submitted_code: submittedCode, status, score } =
+    body ?? {};
+  if (challengeId !== undefined) {
+    const id = Number(challengeId);
+    if (!Number.isInteger(id) || id < 1) {
+      return "Valid challenge_id is required";
+    }
+  }
+  if (typeof submittedCode !== "string" || !submittedCode.trim()) {
+    return "Submitted code cannot be empty";
+  }
+  if (status !== undefined && !["passed", "in_progress"].includes(status)) {
+    return "Status must be passed or in_progress";
+  }
+  if (score !== undefined) {
+    const numScore = Number(score);
+    if (!Number.isInteger(numScore) || numScore < 0 || numScore > 100) {
+      return "Score must be an integer between 0 and 100";
+    }
+  }
+  return null;
+}
