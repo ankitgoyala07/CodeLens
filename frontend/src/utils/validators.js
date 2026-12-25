@@ -1,4 +1,10 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ALLOWED_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+]);
 
 export function validateLogin({ email, password }) {
   const errors = {};
@@ -19,6 +25,7 @@ export function validateRegister({
   password,
   confirmPassword,
   acceptTerms,
+  picture,
 }) {
   const errors = {};
   if (name.trim().length < 2) {
@@ -41,6 +48,14 @@ export function validateRegister({
 
   if (confirmPassword !== password) {
     errors.confirmPassword = "Passwords do not match";
+  }
+
+  if (!picture) {
+    errors.picture = "Profile picture is required";
+  } else if (!ALLOWED_IMAGE_TYPES.has(picture.type.toLowerCase())) {
+    errors.picture = "Only JPG, JPEG, PNG, and WEBP images are allowed";
+  } else if (picture.size > 2 * 1024 * 1024) {
+    errors.picture = "Profile picture must be 2 MB or smaller";
   }
 
   if (!acceptTerms) {
@@ -87,5 +102,15 @@ export function validateChallenge({
     errors.description = "Description must be at least 10 characters";
   }
 
+  return errors;
+}
+
+export function validateProject({ project_name }) {
+  const errors = {};
+  if (!project_name.trim() || project_name.trim().length < 2) {
+    errors.project_name = "Project name must be at least 2 characters";
+  } else if (project_name.trim().length > 150) {
+    errors.project_name = "Project name must be at most 150 characters";
+  }
   return errors;
 }

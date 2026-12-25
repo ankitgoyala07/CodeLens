@@ -25,7 +25,7 @@ function EyePasswordInput({ id, placeholder, value, onChange, autoComplete }) {
         value={value}
         onChange={onChange}
         autoComplete={autoComplete}
-        className="min-h-11 w-full rounded-lg border border-slate-700/80 bg-surface-900/70 pr-10 pl-3.5 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-brand-400 focus:ring-2 focus:ring-brand-400/20"
+        className="min-h-11 w-full rounded border border-slate-700/80 bg-surface-900 pr-10 pl-3.5 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-brand-400"
       />
       <button
         type="button"
@@ -71,6 +71,7 @@ function EyePasswordInput({ id, placeholder, value, onChange, autoComplete }) {
 export default function AccountProfile() {
   const {
     user,
+    isAdmin,
     saveProfile,
     uploadProfilePicture,
     deleteProfilePicture,
@@ -148,6 +149,7 @@ export default function AccountProfile() {
   }
 
   function handleRemovePicture() {
+    if (!isAdmin) return;
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl("");
     setSelectedFile(null);
@@ -204,7 +206,7 @@ export default function AccountProfile() {
       if (selectedFile) {
         await uploadProfilePicture(selectedFile);
         updates.push("profile picture");
-      } else if (removePicture && user?.profile_image) {
+      } else if (isAdmin && removePicture && user?.profile_image) {
         await deleteProfilePicture();
         updates.push("profile picture removed");
       }
@@ -238,15 +240,15 @@ export default function AccountProfile() {
   );
 
   return (
-    <Card className="rounded-xl bg-[#0b1220]">
-      <h2 className="text-lg font-semibold text-white">Account Profile</h2>
+    <Card className="bg-surface-900">
+      <h2 className="text-base font-semibold text-white">Account Profile</h2>
 
       <div className="mt-5 flex flex-col items-center">
         <div className="relative">
           <ProfileAvatar
             user={displayUser}
             imageSrc={previewUrl}
-            className="h-28 w-28 rounded-full border-2 border-brand-400 shadow-[0_0_24px_rgba(34,211,238,0.28)]"
+            className="h-24 w-24 rounded-full border-2 border-brand-400"
           />
 
           <input
@@ -265,7 +267,7 @@ export default function AccountProfile() {
             onClick={() => fileInputRef.current?.click()}
             title="Upload profile picture"
             aria-label="Upload profile picture"
-            className="absolute right-0 bottom-0 flex h-9 w-9 items-center justify-center rounded-full border border-brand-400/70 bg-[#0b1220] text-brand-400 shadow transition-colors hover:bg-surface-800"
+            className="absolute right-0 bottom-0 flex h-8 w-8 items-center justify-center rounded-full border border-brand-400 bg-surface-950 text-brand-400 hover:bg-surface-800"
           >
             <svg
               viewBox="0 0 24 24"
@@ -281,31 +283,42 @@ export default function AccountProfile() {
           </button>
         </div>
 
+        <p className="mt-3 text-sm font-semibold text-white">
+          {user?.full_name || ""}
+        </p>
+
         {editing && (
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-3 text-xs">
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => fileInputRef.current?.click()}
-              className="font-medium text-brand-400 hover:underline"
-            >
-              Upload Picture
-            </button>
-            {hasVisiblePhoto && (
+          <div className="mt-2 flex flex-col items-center gap-1 text-xs">
+            <div className="flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 disabled={saving}
-                onClick={handleRemovePicture}
-                className="font-medium text-red-400 hover:underline"
+                onClick={() => fileInputRef.current?.click()}
+                className="font-medium text-brand-400 hover:underline"
               >
-                Remove Picture
+                {hasVisiblePhoto ? "Replace Picture" : "Upload Picture"}
               </button>
+              {isAdmin && hasVisiblePhoto && (
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={handleRemovePicture}
+                  className="font-medium text-red-400 hover:underline"
+                >
+                  Remove Picture
+                </button>
+              )}
+            </div>
+            {!isAdmin && (
+              <p className="text-[11px] text-slate-500">
+                Profile picture is mandatory for user accounts.
+              </p>
             )}
           </div>
         )}
       </div>
 
-      <div className="mt-6 flex flex-col gap-1.5">
+      <div className="mt-5 flex flex-col gap-1.5">
         <label
           htmlFor="account-email"
           className="text-sm font-medium text-slate-300"
@@ -317,7 +330,7 @@ export default function AccountProfile() {
           type="email"
           value={user?.email || ""}
           readOnly
-          className="min-h-11 w-full cursor-default rounded-lg border border-slate-700/80 bg-surface-950/70 px-3.5 text-sm text-slate-200 outline-none"
+          className="min-h-11 w-full cursor-default rounded border border-slate-700/80 bg-surface-950 px-3.5 text-sm text-slate-300 outline-none"
         />
       </div>
 
@@ -325,25 +338,11 @@ export default function AccountProfile() {
         <Button
           type="button"
           variant="outline"
-          className="w-full gap-2 rounded-lg border-brand-400/70 text-brand-400 hover:bg-brand-400/10"
+          className="w-full border-brand-400 text-brand-400 hover:bg-brand-400/10"
           onClick={handleOpenEdit}
           disabled={editing}
         >
-          <svg
-            viewBox="0 0 24 24"
-            className="h-4 w-4"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            aria-hidden="true"
-          >
-            <path
-              d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span>Edit Profile</span>
+          Edit Profile
         </Button>
       </div>
 
@@ -362,16 +361,16 @@ export default function AccountProfile() {
       {editing && (
         <form
           onSubmit={handleSaveChanges}
-          className="mt-5 flex flex-col gap-4 rounded-xl border border-slate-700/80 bg-surface-950/80 p-4"
+          className="mt-5 flex flex-col gap-4 rounded border border-slate-800 bg-surface-950 p-4"
         >
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-semibold text-white">Edit Profile</h3>
+          <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <h3 className="text-sm font-semibold text-white">Edit Profile</h3>
             <button
               type="button"
               aria-label="Close edit profile"
               disabled={saving}
               onClick={handleCancelEdit}
-              className="rounded px-2 text-lg leading-none text-slate-400 hover:text-white"
+              className="px-2 text-lg leading-none text-slate-400 hover:text-white"
             >
               &times;
             </button>
@@ -390,25 +389,12 @@ export default function AccountProfile() {
               value={username}
               maxLength={100}
               onChange={(event) => setUsername(event.target.value)}
-              className="min-h-11 w-full rounded-lg border border-slate-700/80 bg-surface-900/70 px-3.5 text-sm text-slate-100 outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-400/20"
+              className="min-h-11 w-full rounded border border-slate-700/80 bg-surface-900 px-3.5 text-sm text-slate-100 outline-none focus:border-brand-400"
             />
           </div>
 
-          <div className="flex flex-col gap-2.5">
-            <div className="flex items-center gap-1.5 text-sm font-medium text-slate-300">
-              <svg
-                viewBox="0 0 24 24"
-                className="h-4 w-4 text-slate-400"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                aria-hidden="true"
-              >
-                <rect x="4" y="11" width="16" height="10" rx="2" />
-                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-              </svg>
-              <span>Change Password</span>
-            </div>
+          <div className="flex flex-col gap-2.5 border-t border-slate-800 pt-3">
+            <p className="text-sm font-medium text-slate-300">Change Password</p>
 
             <EyePasswordInput
               id="profile-current-password"
@@ -437,8 +423,8 @@ export default function AccountProfile() {
 
           <Alert>{error}</Alert>
 
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            <Button type="submit" disabled={saving} className="rounded-lg">
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Button type="submit" disabled={saving}>
               {saving ? "Saving..." : "Save Changes"}
             </Button>
             <Button
@@ -446,7 +432,6 @@ export default function AccountProfile() {
               variant="outline"
               disabled={saving}
               onClick={handleCancelEdit}
-              className="rounded-lg"
             >
               Cancel
             </Button>
