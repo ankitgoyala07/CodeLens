@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useMatch } from "react-router-dom";
 import Sidebar from "./Sidebar";
 
 export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const isEditor = useMatch("/editor");
 
   return (
     <div className="flex min-h-screen bg-surface-950 text-slate-100">
@@ -21,7 +22,7 @@ export default function DashboardLayout() {
           </button>
         </header>
 
-        <main className="flex-1 p-5 sm:p-8">
+        <main className={isEditor ? "min-w-0 flex-1 p-3 sm:p-5" : "flex-1 p-5 sm:p-8"}>
           <Outlet />
         </main>
       </div>
