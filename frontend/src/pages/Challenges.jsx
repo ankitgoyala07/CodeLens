@@ -9,8 +9,10 @@ import { useAuth } from "../hooks/useAuth";
 import {
   createChallenge,
   deleteChallenge,
+  deleteChallengeGuide,
   getChallenges,
   updateChallenge,
+  uploadChallengeGuide,
 } from "../api/challenges";
 
 const DIFFICULTIES = ["All", "Easy", "Medium", "Hard"];
@@ -85,6 +87,38 @@ export default function Challenges() {
     }
   }
 
+  async function handleUploadGuide(challengeId, file) {
+    setNotice("");
+    setError("");
+    try {
+      const data = await uploadChallengeGuide(challengeId, file);
+      setChallenges((prev) =>
+        prev.map((c) =>
+          c.challenge_id === data.challenge.challenge_id ? data.challenge : c,
+        ),
+      );
+      setNotice("Challenge guide PDF uploaded");
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleDeleteGuide(challengeId) {
+    setNotice("");
+    setError("");
+    try {
+      const data = await deleteChallengeGuide(challengeId);
+      setChallenges((prev) =>
+        prev.map((c) =>
+          c.challenge_id === data.challenge.challenge_id ? data.challenge : c,
+        ),
+      );
+      setNotice("Challenge guide PDF removed");
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   const isEditingExisting = Boolean(editing && editing.challenge_id);
 
   return (
@@ -96,8 +130,8 @@ export default function Challenges() {
           </h1>
           <p className="mt-1 text-sm text-slate-400">
             {isAdmin
-              ? `Manage platform challenges (${challenges.length} shown)`
-              : `Browse HTML, CSS and JavaScript tasks (${challenges.length} available)`}
+              ? `Manage platform challenges and PDF guides (${challenges.length} shown)`
+              : `Sharpen your HTML, CSS, and JavaScript skills (${challenges.length} available)`}
           </p>
         </div>
 
@@ -140,7 +174,6 @@ export default function Challenges() {
               <button
                 key={level}
                 type="button"
-                aria-pressed={difficulty === level}
                 onClick={() => setDifficulty(level)}
                 className={`rounded border px-3.5 py-2 text-xs font-semibold transition-colors ${
                   difficulty === level
@@ -171,6 +204,8 @@ export default function Challenges() {
               canManage={isAdmin}
               onEdit={openForm}
               onDelete={handleDelete}
+              onUploadGuide={handleUploadGuide}
+              onDeleteGuide={handleDeleteGuide}
             />
           ))}
         </div>

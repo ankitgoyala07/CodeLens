@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import Card from "../ui/Card";
 import Button from "../ui/Button";
+import { apiUrl } from "../../utils/urls";
 
 const difficultyStyles = {
   Easy: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
@@ -13,8 +15,24 @@ export default function ChallengeCard({
   canManage,
   onEdit,
   onDelete,
+  onUploadGuide,
+  onDeleteGuide,
 }) {
   const [confirming, setConfirming] = useState(false);
+  const [uploadingGuide, setUploadingGuide] = useState(false);
+  const fileRef = useRef(null);
+
+  async function handleGuideSelect(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || !onUploadGuide) return;
+    setUploadingGuide(true);
+    try {
+      await onUploadGuide(challenge.challenge_id, file);
+    } finally {
+      setUploadingGuide(false);
+    }
+  }
 
   return (
     <Card className="flex flex-col justify-between bg-surface-900">
@@ -42,29 +60,81 @@ export default function ChallengeCard({
         <p className="mt-2 text-sm leading-relaxed text-slate-400">
           {challenge.description}
         </p>
+
+        <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
+          <Link
+            to={`/editor?challengeId=${challenge.challenge_id}`}
+            className="font-semibold text-brand-400 hover:underline"
+          >
+            Solve in Editor &rarr;
+          </Link>
+
+          {challenge.has_guide && (
+            <a
+              href={apiUrl(`/challenges/${challenge.challenge_id}/guide`)}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-slate-300 hover:text-brand-400 hover:underline"
+            >
+              Open Guide (PDF)
+            </a>
+          )}
+        </div>
       </div>
 
       {canManage && (
-        <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-800/80 pt-4">
-          {confirming ? (
-            <>
-              <Button variant="danger" onClick={() => onDelete(challenge)}>
-                Yes, delete
+        <div className="mt-5 flex flex-col gap-3 border-t border-slate-800 pt-4">
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/pdf,.pdf"
+            className="sr-only"
+            onChange={handleGuideSelect}
+          />
+
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              disabled={uploadingGuide}
+              onClick={() => fileRef.current?.click()}
+            >
+              {uploadingGuide
+                ? "Uploading..."
+                : challenge.has_guide
+                  ? "Replace Guide PDF"
+                  : "Upload Guide PDF"}
+            </Button>
+            {challenge.has_guide && (
+              <Button
+                variant="ghost"
+                onClick={() => onDeleteGuide?.(challenge.challenge_id)}
+              >
+                Remove PDF
               </Button>
-              <Button variant="outline" onClick={() => setConfirming(false)}>
-                Cancel
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button variant="outline" onClick={() => onEdit(challenge)}>
-                Edit
-              </Button>
-              <Button variant="ghost" onClick={() => setConfirming(true)}>
-                Delete
-              </Button>
-            </>
-          )}
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {confirming ? (
+              <>
+                <Button variant="danger" onClick={() => onDelete(challenge)}>
+                  Yes, delete
+                </Button>
+                <Button variant="outline" onClick={() => setConfirming(false)}>
+                  Cancel
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="outline" onClick={() => onEdit(challenge)}>
+                  Edit
+                </Button>
+                <Button variant="ghost" onClick={() => setConfirming(true)}>
+                  Delete
+                </Button>
+              </>
+            )}
+          </div>
         </div>
       )}
     </Card>
