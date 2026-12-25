@@ -19,3 +19,13 @@ export function updateChallenge(id, data) {
 export function deleteChallenge(id) {
   return api(`/challenges/${id}`, { method: "DELETE" });
 }
+
+export function uploadChallengeGuide(id, file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  return api(`/challenges/${id}/guide`, { method: "PUT", body: formData });
+}
+
+export function deleteChallengeGuide(id) {
+  return api(`/challenges/${id}/guide`, { method: "DELETE" });
+}
