@@ -10,6 +10,8 @@ import { initDb } from "./src/config/initDb.js";
 import { protect } from "./src/middleware/authMiddleware.js";
 import authRoutes from "./src/routes/authRoutes.js";
 import challengeRoutes from "./src/routes/challengeRoutes.js";
+import projectRoutes from "./src/routes/projectRoutes.js";
+import submissionRoutes from "./src/routes/submissionRoutes.js";
 import userRoutes from "./src/routes/userRoutes.js";
 
 const app = express();
@@ -46,6 +48,8 @@ app.get("/api/about", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/challenges", protect, challengeRoutes);
+app.use("/api/projects", protect, projectRoutes);
+app.use("/api/submissions", protect, submissionRoutes);
 app.use("/api/users", protect, userRoutes);
 
 app.use(notFound);
