@@ -6,9 +6,13 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Terms from "./pages/Terms";
 import Dashboard from "./pages/Dashboard";
+import Editor from "./pages/Editor";
 import Challenges from "./pages/Challenges";
 import MyProjects from "./pages/MyProjects";
+import Progress from "./pages/Progress";
 import Settings from "./pages/Settings";
+import AdminDashboard from "./pages/AdminDashboard";
+import AdminSubmissions from "./pages/AdminSubmissions";
 import AdminUsers from "./pages/AdminUsers";
 import NotFound from "./pages/NotFound";
 import GuestRoute from "./routes/GuestRoute";
@@ -33,12 +37,16 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/editor" element={<Editor />} />
           <Route path="/challenges" element={<Challenges />} />
           <Route path="/projects" element={<MyProjects />} />
+          <Route path="/progress" element={<Progress />} />
           <Route path="/settings" element={<Settings />} />
 
           <Route element={<RoleRoute roles={["admin"]} />}>
+            <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/users" element={<AdminUsers />} />
+            <Route path="/admin/submissions" element={<AdminSubmissions />} />
           </Route>
         </Route>
       </Route>
