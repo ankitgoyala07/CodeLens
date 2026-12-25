@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getUsers } from "../api/users";
 import { getChallenges } from "../api/challenges";
+import { getSubmissions } from "../api/submissions";
 import Card from "../components/ui/Card";
 
 export default function AdminDashboard() {
   const [users, setUsers] = useState({ count: null, error: false });
   const [challenges, setChallenges] = useState({ count: null, error: false });
+  const [submissions, setSubmissions] = useState({ count: null, error: false });
 
   useEffect(() => {
     let ignore = false;
@@ -27,6 +29,14 @@ export default function AdminDashboard() {
         if (!ignore) setChallenges({ count: null, error: true });
       });
 
+    getSubmissions("all")
+      .then((data) => {
+        if (!ignore) setSubmissions({ count: data.length, error: false });
+      })
+      .catch(() => {
+        if (!ignore) setSubmissions({ count: null, error: true });
+      });
+
     return () => {
       ignore = true;
     };
@@ -35,6 +45,7 @@ export default function AdminDashboard() {
   const metrics = [
     { label: "Total users", value: users, to: "/admin/users", link: "Manage users" },
     { label: "Total challenges", value: challenges, to: "/challenges", link: "Manage challenges" },
+    { label: "User submissions", value: submissions, to: "/admin/submissions", link: "Review submissions" },
   ];
 
   return (
@@ -43,11 +54,11 @@ export default function AdminDashboard() {
         <p className="text-sm font-medium text-brand-400">Administration</p>
         <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">Admin dashboard</h1>
         <p className="mt-1 text-sm text-slate-400">
-          Overview of CodeLens users and coding challenges.
+          Overview of CodeLens users, coding challenges, and learner submissions.
         </p>
       </header>
 
-      <section aria-label="Platform totals" className="mt-8 grid gap-4 sm:grid-cols-2">
+      <section aria-label="Platform totals" className="mt-8 grid gap-4 sm:grid-cols-3">
         {metrics.map(({ label, value, to, link }) => (
           <Card key={label}>
             <h2 className="text-sm font-medium text-slate-400">{label}</h2>

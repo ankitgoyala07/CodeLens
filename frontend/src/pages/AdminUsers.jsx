@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import Alert from "../components/ui/Alert";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
-import { getUsers, updateUserRole } from "../api/users";
+import { deleteUserAccount, getUsers, updateUserRole } from "../api/users";
 import { useAuth } from "../hooks/useAuth";
 
 export default function AdminUsers() {
@@ -11,6 +11,7 @@ export default function AdminUsers() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
   useEffect(() => {
     let ignore = false;
@@ -45,6 +46,19 @@ export default function AdminUsers() {
     }
   }
 
+  async function handleDeleteUser(targetUser) {
+    setError("");
+    setNotice("");
+    try {
+      await deleteUserAccount(targetUser.user_id);
+      setUsers((prev) => prev.filter((u) => u.user_id !== targetUser.user_id));
+      setConfirmDeleteId(null);
+      setNotice(`Deleted user ${targetUser.full_name}`);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   return (
     <div className="mx-auto max-w-6xl">
       <div>
@@ -64,11 +78,11 @@ export default function AdminUsers() {
         <Alert>{error}</Alert>
       </div>
 
-      <Card className="mt-6 overflow-x-auto bg-[#0b1220] p-0">
+      <Card className="mt-6 overflow-x-auto bg-surface-900 p-0">
         {loading ? (
           <p className="p-6 text-sm text-slate-400">Loading users...</p>
         ) : (
-          <table className="w-full min-w-[600px] text-left text-sm">
+          <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="border-b border-slate-800 text-xs text-slate-400 uppercase">
               <tr>
                 <th className="px-5 py-3.5">User</th>
@@ -80,6 +94,7 @@ export default function AdminUsers() {
             <tbody className="divide-y divide-slate-800/70">
               {users.map((u) => {
                 const isSelf = u.user_id === currentUser?.user_id;
+                const isConfirming = confirmDeleteId === u.user_id;
                 return (
                   <tr key={u.user_id} className="hover:bg-slate-900/40">
                     <td className="px-5 py-4">
@@ -101,17 +116,44 @@ export default function AdminUsers() {
                       {new Date(u.created_at).toLocaleDateString()}
                     </td>
                     <td className="px-5 py-4 text-right">
-                      <Button
-                        variant="outline"
-                        disabled={isSelf}
-                        onClick={() => handleRoleToggle(u)}
-                      >
-                        {isSelf
-                          ? "Current Admin"
-                          : u.role === "admin"
-                            ? "Make User"
-                            : "Make Admin"}
-                      </Button>
+                      <div className="flex flex-wrap justify-end gap-2">
+                        <Button
+                          variant="outline"
+                          disabled={isSelf}
+                          onClick={() => handleRoleToggle(u)}
+                        >
+                          {isSelf
+                            ? "Current Admin"
+                            : u.role === "admin"
+                              ? "Make User"
+                              : "Make Admin"}
+                        </Button>
+
+                        {!isSelf &&
+                          (isConfirming ? (
+                            <>
+                              <Button
+                                variant="danger"
+                                onClick={() => handleDeleteUser(u)}
+                              >
+                                Confirm
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                onClick={() => setConfirmDeleteId(null)}
+                              >
+                                Cancel
+                              </Button>
+                            </>
+                          ) : (
+                            <Button
+                              variant="ghost"
+                              onClick={() => setConfirmDeleteId(u.user_id)}
+                            >
+                              Delete
+                            </Button>
+                          ))}
+                      </div>
                     </td>
                   </tr>
                 );

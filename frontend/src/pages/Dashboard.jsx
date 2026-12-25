@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 import { useAuth } from "../hooks/useAuth";
+import { getProjects } from "../api/projects";
+import { getSubmissions } from "../api/submissions";
+import { getChallenges } from "../api/challenges";
 import AdminDashboard from "./AdminDashboard";
 
 export default function Dashboard() {
@@ -13,9 +16,48 @@ export default function Dashboard() {
 function UserDashboard() {
   const { user } = useAuth();
   const [search, setSearch] = useState("");
-  const recentProjects = [];
+  const [projects, setProjects] = useState([]);
+  const [solvedCount, setSolvedCount] = useState(0);
+  const [challengeTotal, setChallengeTotal] = useState(0);
+
+  useEffect(() => {
+    let ignore = false;
+    getProjects()
+      .then((data) => {
+        if (!ignore) setProjects(data);
+      })
+      .catch(() => {});
+
+    getSubmissions()
+      .then((data) => {
+        if (ignore) return;
+        const uniqueSolved = new Set(
+          data.filter((s) => s.status === "passed").map((s) => s.challenge_id),
+        );
+        setSolvedCount(uniqueSolved.size);
+      })
+      .catch(() => {});
+
+    getChallenges()
+      .then((data) => {
+        if (!ignore) setChallengeTotal(data.length);
+      })
+      .catch(() => {});
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  const filteredProjects = projects
+    .filter((p) =>
+      p.project_name.toLowerCase().includes(search.trim().toLowerCase()),
+    )
+    .slice(0, 3);
 
   const firstName = user?.full_name?.trim().split(/\s+/)[0] || "Coder";
+  const levelLabel =
+    solvedCount >= 5 ? "Senior" : solvedCount >= 2 ? "Intermediate" : "Beginner";
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -30,68 +72,49 @@ function UserDashboard() {
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative flex-1 sm:w-64 sm:flex-none">
-            <svg
-              viewBox="0 0 24 24"
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-500"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" strokeLinecap="round" />
-            </svg>
-            <input
-              aria-label="Search projects"
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search projects..."
-              className="min-h-11 w-full rounded border border-slate-800 bg-surface-900 pr-3 pl-10 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-brand-400"
-            />
-          </div>
+          <input
+            aria-label="Search projects"
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search projects..."
+            className="min-h-11 w-full rounded border border-slate-800 bg-surface-900 px-3.5 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-brand-400 sm:w-64"
+          />
 
           <Button as={Link} to="/editor" className="shrink-0 gap-1.5 rounded">
-            <span>+</span>
-            <span>Create Project</span>
+            <span>+ Create Project</span>
           </Button>
         </div>
       </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         <Card className="bg-surface-900">
-          <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-slate-400">
-              Total Projects
-            </p>
-          </div>
+          <p className="text-sm font-medium text-slate-400">Total Projects</p>
           <div className="mt-4 flex items-baseline gap-2.5">
-            <span className="text-3xl font-bold text-white">0</span>
+            <span className="text-3xl font-bold text-white">
+              {projects.length}
+            </span>
             <span className="text-xs text-slate-400">active workspaces</span>
           </div>
         </Card>
 
         <Card className="bg-surface-900">
-          <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-slate-400">
-              Challenges Completed
-            </p>
-          </div>
+          <p className="text-sm font-medium text-slate-400">
+            Challenges Completed
+          </p>
           <div className="mt-4 flex items-baseline gap-2">
-            <span className="text-3xl font-bold text-white">0</span>
-            <span className="text-xs text-slate-400">/ 0 complete</span>
+            <span className="text-3xl font-bold text-white">{solvedCount}</span>
+            <span className="text-xs text-slate-400">
+              / {challengeTotal} complete
+            </span>
           </div>
         </Card>
 
         <Card className="bg-surface-900">
-          <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-slate-400">
-              Current Level
-            </p>
-          </div>
+          <p className="text-sm font-medium text-slate-400">Current Level</p>
           <div className="mt-4">
             <span className="text-2xl font-bold text-white sm:text-3xl">
-              Beginner
+              {levelLabel}
             </span>
           </div>
         </Card>
@@ -99,10 +122,7 @@ function UserDashboard() {
 
       <section className="mt-10">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold text-white">Recent Projects</h2>
-          </div>
-
+          <h2 className="text-lg font-semibold text-white">Recent Projects</h2>
           <Link
             to="/projects"
             className="text-sm font-medium text-brand-400 hover:underline"
@@ -111,23 +131,9 @@ function UserDashboard() {
           </Link>
         </div>
 
-        {recentProjects.length === 0 && (
+        {filteredProjects.length === 0 ? (
           <Card className="mt-4 border-dashed border-slate-800 bg-surface-900/70 py-14 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded border border-slate-800 bg-surface-900 text-brand-400">
-              <svg
-                viewBox="0 0 24 24"
-                className="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-              >
-                <path
-                  d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
-            <h3 className="mt-4 text-base font-semibold text-white">
+            <h3 className="text-base font-semibold text-white">
               No recent projects yet
             </h3>
             <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-400">
@@ -140,6 +146,34 @@ function UserDashboard() {
               </Button>
             </div>
           </Card>
+        ) : (
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredProjects.map((project) => (
+              <Card
+                key={project.project_id}
+                className="flex flex-col justify-between bg-surface-900"
+              >
+                <div>
+                  <h3 className="text-base font-semibold text-white">
+                    {project.project_name}
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-400">
+                    {project.description || "HTML, CSS & JavaScript workspace"}
+                  </p>
+                </div>
+                <div className="mt-5">
+                  <Button
+                    as={Link}
+                    to={`/editor?projectId=${project.project_id}`}
+                    variant="outline"
+                    className="w-full"
+                  >
+                    Open Editor
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
         )}
       </section>
     </div>

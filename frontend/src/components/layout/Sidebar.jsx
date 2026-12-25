@@ -140,18 +140,43 @@ export default function Sidebar({ open = false, onClose }) {
           ))}
 
           {isAdmin && (
-            <NavLink
-              to="/admin/users"
-              onClick={onClose}
-              className={navLinkClass}
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" strokeLinecap="round" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" strokeLinecap="round" />
-              </svg>
-              <span>Admin Users</span>
-            </NavLink>
+            <>
+              <NavLink
+                to="/admin"
+                onClick={onClose}
+                className={navLinkClass}
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z" strokeLinejoin="round" />
+                </svg>
+                <span>Admin Overview</span>
+              </NavLink>
+
+              <NavLink
+                to="/admin/users"
+                onClick={onClose}
+                className={navLinkClass}
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" strokeLinecap="round" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" strokeLinecap="round" />
+                </svg>
+                <span>Admin Users</span>
+              </NavLink>
+
+              <NavLink
+                to="/admin/submissions"
+                onClick={onClose}
+                className={navLinkClass}
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M9 11l3 3L22 4" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span>Submissions</span>
+              </NavLink>
+            </>
           )}
         </nav>
 
