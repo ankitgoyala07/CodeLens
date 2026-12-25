@@ -10,8 +10,14 @@ export async function createChallengesTable() {
         CHECK (difficulty IN ('Easy', 'Medium', 'Hard')),
       category VARCHAR(100) NOT NULL,
       points INT NOT NULL DEFAULT 50 CHECK (points > 0),
+      guide_path VARCHAR(255) DEFAULT NULL,
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     )
+  `);
+
+  await pool.query(`
+    ALTER TABLE challenges
+    ADD COLUMN IF NOT EXISTS guide_path VARCHAR(255) DEFAULT NULL
   `);
 
   await pool.query(`
@@ -140,6 +146,14 @@ export async function remove(challengeId) {
   const result = await pool.query(
     "DELETE FROM challenges WHERE challenge_id = $1 RETURNING *",
     [challengeId],
+  );
+  return result.rows[0];
+}
+
+export async function setGuidePath(challengeId, guidePath) {
+  const result = await pool.query(
+    "UPDATE challenges SET guide_path = $1 WHERE challenge_id = $2 RETURNING *",
+    [guidePath, challengeId],
   );
   return result.rows[0];
 }
