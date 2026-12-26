@@ -198,7 +198,7 @@
 .preview-panel {
   display: flex;
   flex-direction: column;
-  height: clamp(350px, 54vh, 720px);
+  height: var(--pane-height, clamp(350px, 54vh, 720px));
 }
 
 .code-head {
@@ -409,7 +409,7 @@
 }
 
 .console-panel {
-  margin-top: 16px;
+  margin-top: 0;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -462,6 +462,45 @@
   .editor-split .editor-divider {
     display: flex;
   }
+
+  .editor-split .code-panel:not(.panel-expanded),
+  .editor-split .preview-panel:not(.panel-expanded) {
+    height: var(--pane-height, clamp(350px, 54vh, 720px));
+  }
+
+}
+
+.terminal-divider {
+  display: flex;
+  position: relative;
+  z-index: 2;
+  flex: none;
+  height: 10px;
+  margin: -5px 0;
+  align-items: center;
+  justify-content: center;
+  cursor: row-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.terminal-divider::after {
+  content: "";
+  width: 36px;
+  height: 3px;
+  border-radius: 2px;
+  background: #344963;
+}
+
+.terminal-divider:hover::after,
+.terminal-divider:focus-visible::after,
+.terminal-divider.is-active::after {
+  background: var(--editor-accent);
+}
+
+.height-resizing .preview-frame,
+.height-resizing .code-textarea {
+  pointer-events: none;
 }
 
 .editor-divider {
