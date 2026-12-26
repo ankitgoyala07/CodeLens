@@ -20,7 +20,7 @@ export default function EditorWorkspace({
   const [consoleTab, setConsoleTab] = useState("console");
   const [runs, setRuns] = useState(0);
   const [showInfo, setShowInfo] = useState(true);
-  const [codeShare, setCodeShare] = useState(51);
+  const [codeShare, setCodeShare] = useState(65);
   const [resizing, setResizing] = useState(false);
   const [paneHeight, setPaneHeight] = useState(null);
   const [heightResizing, setHeightResizing] = useState(false);
@@ -60,15 +60,15 @@ export default function EditorWorkspace({
 
   function resizeHeight(height) {
     const bounds = splitRef.current?.getBoundingClientRect();
-    const stacked = (bounds?.width ?? 760) < 760;
-    const maxHeight = Math.max(220, (window.innerHeight - (bounds?.top ?? 0) - 165) / (stacked ? 2 : 1));
-    setPaneHeight(Math.round(Math.max(220, Math.min(maxHeight, height))));
+    const workspace = splitRef.current?.parentElement?.getBoundingClientRect();
+    const maxHeight = Math.max(140, (workspace?.bottom ?? window.innerHeight) - (bounds?.top ?? 0) - 96);
+    setPaneHeight(Math.round(Math.max(140, Math.min(maxHeight, height))));
   }
 
   function handleHeightKey(event) {
     if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
     event.preventDefault();
-    const height = splitRef.current?.firstElementChild?.getBoundingClientRect().height ?? 350;
+    const height = splitRef.current?.getBoundingClientRect().height ?? 350;
     resizeHeight(height + (event.key === "ArrowDown" ? 24 : -24));
   }
 
@@ -151,27 +151,25 @@ export default function EditorWorkspace({
             </div>
           </div>
           <iframe key={runs} title="CodeLens live preview" sandbox="allow-scripts" srcDoc={srcDoc} className="preview-frame" />
-          <div className="preview-footer" />
         </section>
       </div>
 
       <div className={`terminal-divider ${heightResizing ? "is-active" : ""}`} role="separator" tabIndex={0}
-        aria-label="Resize editor and terminal" aria-orientation="horizontal" aria-valuemin={220}
+        aria-label="Resize editor and terminal" aria-orientation="horizontal" aria-valuemin={140}
         aria-valuenow={paneHeight ?? 350} aria-valuemax={Math.max(paneHeight ?? 350, 720, typeof window === "undefined" ? 720 : window.innerHeight)}
         onPointerDown={(event) => {
           if (event.button !== 0 || !splitRef.current) return;
           event.preventDefault();
           heightDrag.current = {
             y: event.clientY,
-            height: splitRef.current.firstElementChild.getBoundingClientRect().height,
-            scale: splitRef.current.getBoundingClientRect().width < 760 ? 2 : 1,
+            height: splitRef.current.getBoundingClientRect().height,
           };
           event.currentTarget.setPointerCapture(event.pointerId);
           setHeightResizing(true);
         }}
         onPointerMove={(event) => {
           if (heightDrag.current && event.currentTarget.hasPointerCapture(event.pointerId)) {
-            resizeHeight(heightDrag.current.height + (event.clientY - heightDrag.current.y) / heightDrag.current.scale);
+            resizeHeight(heightDrag.current.height + event.clientY - heightDrag.current.y);
           }
         }}
         onPointerUp={(event) => {

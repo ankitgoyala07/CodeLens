@@ -2,7 +2,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: calc(100dvh - 40px);
+  height: calc(100dvh - 40px);
+  min-height: 0;
   --editor-bg: #080f1c;
   --editor-panel: #0d1728;
   --editor-line: #243754;
@@ -175,6 +176,10 @@
 .editor-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  height: var(--pane-height, clamp(180px, 54vh, 720px));
+  flex: 0 1 auto;
+  min-height: 0;
   gap: 0;
 }
 
@@ -208,7 +213,8 @@
 .preview-panel {
   display: flex;
   flex-direction: column;
-  height: var(--pane-height, clamp(350px, 54vh, 720px));
+  height: 100%;
+  min-height: 0;
 }
 
 .code-head {
@@ -359,9 +365,8 @@
 .code-comment { color: #82958c; }
 .code-keyword { color: #b6a5ed; }
 
-.code-status,
-.preview-footer {
-  min-height: 30px;
+.code-status {
+  min-height: 20px;
   border-top: 1px solid var(--editor-line);
   background: var(--editor-panel);
 }
@@ -371,9 +376,9 @@
   justify-content: flex-end;
   align-items: center;
   gap: 12px;
-  padding: 4px 10px;
+  padding: 2px 8px;
   color: var(--editor-muted);
-  font-size: 11px;
+  font-size: 10px;
 }
 
 .code-panel,
@@ -422,7 +427,8 @@
   margin-top: 0;
   display: flex;
   flex-direction: column;
-  flex: 1;
+  flex: 1 0 96px;
+  min-height: 0;
 }
 
 .console-head {
@@ -445,7 +451,7 @@
 }
 
 .console-content {
-  min-height: clamp(135px, 22vh, 300px);
+  min-height: 0;
   flex: 1;
   overflow: auto;
   padding: 14px 18px;
@@ -455,7 +461,13 @@
 
 @media (max-width: 767px) {
   .editor-workspace {
-    min-height: calc(100dvh - 80px);
+    height: calc(100dvh - 80px);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 767px) {
+  .editor-workspace {
+    height: calc(100dvh - 96px);
   }
 }
 
@@ -465,7 +477,8 @@
 
 @container (min-width: 760px) {
   .editor-split {
-    grid-template-columns: minmax(0, var(--code-fr, 51fr)) 0 minmax(0, var(--preview-fr, 49fr));
+    grid-template-columns: minmax(0, var(--code-fr, 65fr)) 0 minmax(0, var(--preview-fr, 35fr));
+    grid-template-rows: minmax(0, 1fr);
     gap: 0;
   }
 
@@ -475,11 +488,6 @@
     z-index: 2;
     width: 10px;
     margin-left: -5px;
-  }
-
-  .editor-split .code-panel:not(.panel-expanded),
-  .editor-split .preview-panel:not(.panel-expanded) {
-    height: var(--pane-height, clamp(350px, 54vh, 720px));
   }
 
 }
