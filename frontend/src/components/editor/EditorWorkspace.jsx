@@ -48,7 +48,7 @@ export default function EditorWorkspace({
   function handleResizeMove(event) {
     if (!event.currentTarget.hasPointerCapture(event.pointerId) || !splitRef.current) return;
     const bounds = splitRef.current.getBoundingClientRect();
-    resizeTo(((event.clientX - bounds.left - 6) / (bounds.width - 12)) * 100);
+    resizeTo(((event.clientX - bounds.left) / bounds.width) * 100);
   }
 
   function handleResizeKey(event) {
@@ -61,7 +61,7 @@ export default function EditorWorkspace({
   function resizeHeight(height) {
     const bounds = splitRef.current?.getBoundingClientRect();
     const stacked = (bounds?.width ?? 760) < 760;
-    const maxHeight = Math.max(220, (window.innerHeight - (bounds?.top ?? 0) - 165 - (stacked ? 14 : 0)) / (stacked ? 2 : 1));
+    const maxHeight = Math.max(220, (window.innerHeight - (bounds?.top ?? 0) - 165) / (stacked ? 2 : 1));
     setPaneHeight(Math.round(Math.max(220, Math.min(maxHeight, height))));
   }
 

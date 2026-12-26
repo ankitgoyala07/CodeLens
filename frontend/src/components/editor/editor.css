@@ -175,7 +175,7 @@
 .editor-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 0;
 }
 
 .editor-panel {
@@ -186,8 +186,18 @@
   background: var(--editor-bg);
 }
 
+.editor-split .code-panel:not(.panel-expanded),
+.editor-split .preview-panel:not(.panel-expanded) {
+  border-radius: 0;
+}
+
+.editor-panel.console-panel {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
 .editor-panel-head {
-  min-height: 48px;
+  min-height: 36px;
   justify-content: space-between;
   gap: 8px;
   border-bottom: 1px solid var(--editor-line);
@@ -219,7 +229,7 @@
   align-self: stretch;
   align-items: center;
   gap: 8px;
-  padding: 0 12px;
+  padding: 0 10px;
   border-bottom: 2px solid transparent;
   color: var(--editor-muted);
   font-size: 13px;
@@ -241,8 +251,8 @@
 
 .file-badge {
   display: inline-flex;
-  width: 20px;
-  height: 22px;
+  width: 18px;
+  height: 19px;
   align-items: center;
   justify-content: center;
   border-radius: 3px;
@@ -260,8 +270,8 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   border-radius: 4px;
   color: var(--editor-muted);
   cursor: pointer;
@@ -420,11 +430,11 @@
 }
 
 .console-tabs {
-  min-height: 48px;
+  min-height: 36px;
 }
 
 .clear-button {
-  min-height: 32px;
+  min-height: 26px;
   padding: 0 9px;
   font-size: 12px;
 }
@@ -455,12 +465,16 @@
 
 @container (min-width: 760px) {
   .editor-split {
-    grid-template-columns: minmax(0, var(--code-fr, 51fr)) 12px minmax(0, var(--preview-fr, 49fr));
+    grid-template-columns: minmax(0, var(--code-fr, 51fr)) 0 minmax(0, var(--preview-fr, 49fr));
     gap: 0;
   }
 
   .editor-split .editor-divider {
     display: flex;
+    position: relative;
+    z-index: 2;
+    width: 10px;
+    margin-left: -5px;
   }
 
   .editor-split .code-panel:not(.panel-expanded),
