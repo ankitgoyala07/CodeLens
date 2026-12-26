@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import ProfileAvatar from "../ui/ProfileAvatar";
 
 const navItems = [
   {
@@ -201,9 +202,13 @@ export default function Sidebar({ open = false, onClose }) {
           </button>
 
           <div className="mt-3 flex items-center gap-3 rounded border border-slate-800 bg-surface-950 p-2.5">
-            <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded bg-surface-800 text-xs font-bold text-brand-400">
-              {getInitials(user?.full_name)}
-            </div>
+            {user?.profile_image ? (
+              <ProfileAvatar user={user} className="h-9 w-9 rounded" />
+            ) : (
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-surface-800 text-xs font-bold text-brand-400">
+                {getInitials(user?.full_name)}
+              </div>
+            )}
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-white">
                 {user?.full_name || "CodeLens User"}
