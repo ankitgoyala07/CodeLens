@@ -354,6 +354,27 @@
   color: transparent;
   caret-color: #e6edf7;
   -webkit-text-fill-color: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: #344963 #000000;
+}
+
+.code-textarea::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.code-textarea::-webkit-scrollbar-track,
+.code-textarea::-webkit-scrollbar-corner {
+  background: #000000;
+}
+
+.code-textarea::-webkit-scrollbar-thumb {
+  background: #344963;
+  border-radius: 4px;
+}
+
+.code-textarea::-webkit-scrollbar-thumb:hover {
+  background: #52708e;
 }
 
 .code-textarea::selection {
