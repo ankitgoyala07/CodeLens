@@ -1,5 +1,8 @@
 .editor-workspace {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 40px);
   --editor-bg: #080f1c;
   --editor-panel: #0d1728;
   --editor-line: #243754;
@@ -407,6 +410,9 @@
 
 .console-panel {
   margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .console-head {
@@ -430,11 +436,17 @@
 
 .console-content {
   min-height: clamp(135px, 22vh, 300px);
-  max-height: 40vh;
+  flex: 1;
   overflow: auto;
   padding: 14px 18px;
   font: 13px/1.7 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .editor-workspace {
+    min-height: calc(100dvh - 80px);
+  }
 }
 
 .console-info { color: #75df89; }
