@@ -1,6 +1,6 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 
-const commands = ["help", "pwd", "ls", "cat", "echo", "write", "append", "run", "history"];
+const commands = ["help", "pwd", "ls", "cat", "echo", "write", "append", "run", "history", "clear"];
 const help = [
   "help                 Show available commands",
   "pwd                  Show the project directory",
@@ -10,16 +10,19 @@ const help = [
   "write <file> <text>  Replace a file's contents",
   "append <file> <text> Add text to the end of a file",
   "run                  Refresh the live preview",
-  "history              Show command history"
+  "history              Show command history",
+  "clear                Clear terminal output",
 ];
 
 export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
   const [output, setOutput] = useState(["Project terminal. Type help for commands."]);
   const [input, setInput] = useState("");
-  const container = useRef(null);
   const [history, setHistory] = useState([]);
   const historyIndex = useRef(-1);
   const draft = useRef("");
+  const container = useRef(null);
+
+  useImperativeHandle(ref, () => ({ clear: () => setOutput([]) }), []);
 
   useLayoutEffect(() => {
     if (container.current?.offsetParent) {
@@ -38,20 +41,24 @@ export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
     historyIndex.current = -1;
     draft.current = "";
     setInput("");
+    if (command === "clear") {
+      setOutput([]);
+      return;
+    }
     let result = [];
     const name = args[0]?.replace(/^\.\//, "");
     switch (command) {
       case "help": result = help; break;
       case "pwd": result = ["/project"]; break;
       case "ls": result = Object.keys(files); break;
+      case "echo": result = [args.join(" ")]; break;
+      case "history": result = nextHistory.map((item, index) => `${index + 1}  ${item}`); break;
+      case "run": onRun(); result = ["Preview updated."]; break;
       case "cat":
         result = !name ? ["Usage: cat <file>"]
           : !Object.hasOwn(files, name) ? [`File not found: ${name}`]
           : [files[name] || "(empty file)"];
         break;
-      case "echo": result = [args.join(" ")]; break;
-      case "run": onRun(); result = ["Preview updated."]; break;
-      case "history": result = nextHistory.map((item, index) => `${index + 1}  ${item}`); break;
       case "write":
       case "append": {
         if (!name || args.length < 2) {
