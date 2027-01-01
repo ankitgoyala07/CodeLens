@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-const commands = ["help"];
+const commands = ["help", "pwd", "ls"];
 const help = [
-  "help                 Show available commands"
+  "help                 Show available commands",
+  "pwd                  Show the project directory",
+  "ls                   List project files"
 ];
 
 export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
@@ -27,6 +29,8 @@ export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
     const name = args[0]?.replace(/^\.\//, "");
     switch (command) {
       case "help": result = help; break;
+      case "pwd": result = ["/project"]; break;
+      case "ls": result = Object.keys(files); break;
       default: result = [`Unknown command: ${command}. Type help for commands.`];
     }
     setOutput((previous) => [...previous, `$ ${line}`, ...result].slice(-500));
