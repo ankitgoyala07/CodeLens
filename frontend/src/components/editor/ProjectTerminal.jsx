@@ -1,12 +1,13 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-const commands = ["help", "pwd", "ls", "cat", "echo"];
+const commands = ["help", "pwd", "ls", "cat", "echo", "write"];
 const help = [
   "help                 Show available commands",
   "pwd                  Show the project directory",
   "ls                   List project files",
   "cat <file>           Print a file",
-  "echo <text>          Print text"
+  "echo <text>          Print text",
+  "write <file> <text>  Replace a file's contents"
 ];
 
 export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
@@ -39,6 +40,20 @@ export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
           : [files[name] || "(empty file)"];
         break;
       case "echo": result = [args.join(" ")]; break;
+      case "write":
+      {
+        if (!name || args.length < 2) {
+          result = [`Usage: ${command} <file> <text>`];
+        } else if (!Object.hasOwn(files, name)) {
+          result = [`File not found: ${name}`];
+        } else {
+          const match = line.match(/^\S+\s+\S+\s+([\s\S]*)$/);
+          const text = match?.[1] ?? "";
+          onFileChange(name, text);
+          result = [`Updated ${name}.`];
+        }
+        break;
+      }
       default: result = [`Unknown command: ${command}. Type help for commands.`];
     }
     setOutput((previous) => [...previous, `$ ${line}`, ...result].slice(-500));
