@@ -80,6 +80,17 @@ export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
       const next = Math.max(0, Math.min(history.length, index + (event.key === "ArrowUp" ? -1 : 1)));
       historyIndex.current = next === history.length ? -1 : next;
       setInput(next === history.length ? draft.current : history[next]);
+    } else if (event.key === "Tab") {
+      const parts = input.split(/\s+/);
+      const choices = parts.length === 1 ? commands
+        : ["cat", "write", "append"].includes(parts[0]) && parts.length === 2 ? Object.keys(files) : [];
+      const prefix = parts.at(-1);
+      const matches = choices.filter((choice) => choice.startsWith(prefix));
+      if (prefix && matches.length === 1) {
+        event.preventDefault();
+        parts[parts.length - 1] = matches[0];
+        setInput(parts.join(" ") + " ");
+      }
     }
   }
 
