@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import CodePane from "./CodePane";
 import EditorIcon from "./EditorIcon";
+import ProjectTerminal from "./ProjectTerminal";
 import "./editor.css";
 
 const consoleTabs = [
@@ -15,6 +16,7 @@ export default function EditorWorkspace({
   projects, projectId, onOpenProject, onRun, onSave, onSubmit, challenges,
   selectedChallengeId, setSelectedChallengeId, srcDoc, logs, onClear, saving,
   alerts,
+  files, onFileChange,
 }) {
   const [expanded, setExpanded] = useState("");
   const [consoleTab, setConsoleTab] = useState("console");
@@ -24,6 +26,7 @@ export default function EditorWorkspace({
   const [resizing, setResizing] = useState(false);
   const [paneHeight, setPaneHeight] = useState(null);
   const [heightResizing, setHeightResizing] = useState(false);
+  const terminalRef = useRef(null);
   const projectMenu = useRef(null);
   const splitRef = useRef(null);
   const heightDrag = useRef(null);
@@ -189,7 +192,10 @@ export default function EditorWorkspace({
               </button>
             ))}
           </div>
-          <button className="editor-button clear-button" type="button" onClick={() => { onClear(); setShowInfo(false); }}><EditorIcon name="trash" /> Clear</button>
+          <button className="editor-button clear-button" type="button" onClick={() => {
+            if (consoleTab === "terminal") terminalRef.current?.clear();
+            else { onClear(); setShowInfo(false); }
+          }}><EditorIcon name="trash" /> Clear</button>
         </div>
         <div className="console-content" role="tabpanel" aria-label={consoleTab}>
           {consoleTab === "console" && (
@@ -207,7 +213,12 @@ export default function EditorWorkspace({
           {consoleTab === "errors" && (errors.length
             ? errors.map((entry, index) => <p key={index} className="console-error">{entry.text}</p>)
             : <p className="console-muted">No errors reported.</p>)}
-          {consoleTab === "terminal" && <p className="console-muted">This workspace runs code in the browser preview. A shell terminal is not available.</p>}
+          <div hidden={consoleTab !== "terminal"}>
+            <ProjectTerminal ref={terminalRef} files={files} onFileChange={onFileChange} onRun={() => {
+              setRuns((count) => count + 1);
+              onRun();
+            }} />
+          </div>
         </div>
       </section>
     </div>

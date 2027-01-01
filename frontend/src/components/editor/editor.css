@@ -496,6 +496,40 @@
 .console-error { color: #f58e90; }
 .console-muted, .console-prompt { color: var(--editor-muted); }
 
+.project-terminal {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.terminal-output pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.terminal-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--editor-muted);
+}
+
+.terminal-input-row input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.terminal-input-row input:focus-visible {
+  outline: 1px solid var(--editor-muted);
+  outline-offset: 2px;
+}
+
 @container (min-width: 760px) {
   .editor-split {
     grid-template-columns: minmax(0, var(--code-fr, 65fr)) 0 minmax(0, var(--preview-fr, 35fr));

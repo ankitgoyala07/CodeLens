@@ -221,6 +221,12 @@ export default function Editor() {
       setActiveTab={setActiveTab}
       code={currentCode}
       onCodeChange={updateCurrentCode}
+      files={{ "index.html": htmlCode, "styles.css": cssCode, "script.js": jsCode }}
+      onFileChange={(name, value) => {
+        if (name === "index.html") setHtmlCode(value);
+        else if (name === "styles.css") setCssCode(value);
+        else if (name === "script.js") setJsCode(value);
+      }}
       projectName={projectName}
       setProjectName={setProjectName}
       projects={projects}
