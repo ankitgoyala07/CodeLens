@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-const commands = ["help", "pwd", "ls", "cat", "echo", "write", "append"];
+const commands = ["help", "pwd", "ls", "cat", "echo", "write", "append", "run"];
 const help = [
   "help                 Show available commands",
   "pwd                  Show the project directory",
@@ -8,7 +8,8 @@ const help = [
   "cat <file>           Print a file",
   "echo <text>          Print text",
   "write <file> <text>  Replace a file's contents",
-  "append <file> <text> Add text to the end of a file"
+  "append <file> <text> Add text to the end of a file",
+  "run                  Refresh the live preview"
 ];
 
 export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
@@ -41,6 +42,7 @@ export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
           : [files[name] || "(empty file)"];
         break;
       case "echo": result = [args.join(" ")]; break;
+      case "run": onRun(); result = ["Preview updated."]; break;
       case "write":
       case "append": {
         if (!name || args.length < 2) {
