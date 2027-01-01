@@ -117,17 +117,14 @@ export default function AdminUsers() {
                     </td>
                     <td className="px-5 py-4 text-right">
                       <div className="flex flex-wrap justify-end gap-2">
-                        <Button
-                          variant="outline"
-                          disabled={isSelf}
-                          onClick={() => handleRoleToggle(u)}
-                        >
-                          {isSelf
-                            ? "Current Admin"
-                            : u.role === "admin"
-                              ? "Make User"
-                              : "Make Admin"}
-                        </Button>
+                        {!isSelf && u.role === "admin" && (
+                          <Button
+                            variant="outline"
+                            onClick={() => handleRoleToggle(u)}
+                          >
+                            Make User
+                          </Button>
+                        )}
 
                         {!isSelf &&
                           (isConfirming ? (
