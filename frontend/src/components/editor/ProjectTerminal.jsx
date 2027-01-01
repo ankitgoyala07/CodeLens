@@ -72,6 +72,15 @@ export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
   }
 
   function handleKeyDown(event) {
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      event.preventDefault();
+      if (!history.length) return;
+      if (historyIndex.current === -1) draft.current = input;
+      const index = historyIndex.current === -1 ? history.length : historyIndex.current;
+      const next = Math.max(0, Math.min(history.length, index + (event.key === "ArrowUp" ? -1 : 1)));
+      historyIndex.current = next === history.length ? -1 : next;
+      setInput(next === history.length ? draft.current : history[next]);
+    }
   }
 
   return (
