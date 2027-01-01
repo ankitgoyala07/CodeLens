@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-const commands = ["help", "pwd", "ls", "cat", "echo", "write", "append", "run"];
+const commands = ["help", "pwd", "ls", "cat", "echo", "write", "append", "run", "history"];
 const help = [
   "help                 Show available commands",
   "pwd                  Show the project directory",
@@ -9,13 +9,17 @@ const help = [
   "echo <text>          Print text",
   "write <file> <text>  Replace a file's contents",
   "append <file> <text> Add text to the end of a file",
-  "run                  Refresh the live preview"
+  "run                  Refresh the live preview",
+  "history              Show command history"
 ];
 
 export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
   const [output, setOutput] = useState(["Project terminal. Type help for commands."]);
   const [input, setInput] = useState("");
   const container = useRef(null);
+  const [history, setHistory] = useState([]);
+  const historyIndex = useRef(-1);
+  const draft = useRef("");
 
   useLayoutEffect(() => {
     if (container.current?.offsetParent) {
@@ -29,6 +33,10 @@ export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
     const line = input.trim();
     if (!line) return;
     const [command, ...args] = line.split(/\s+/);
+    const nextHistory = [...history, line];
+    setHistory(nextHistory);
+    historyIndex.current = -1;
+    draft.current = "";
     setInput("");
     let result = [];
     const name = args[0]?.replace(/^\.\//, "");
@@ -43,6 +51,7 @@ export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
         break;
       case "echo": result = [args.join(" ")]; break;
       case "run": onRun(); result = ["Preview updated."]; break;
+      case "history": result = nextHistory.map((item, index) => `${index + 1}  ${item}`); break;
       case "write":
       case "append": {
         if (!name || args.length < 2) {
