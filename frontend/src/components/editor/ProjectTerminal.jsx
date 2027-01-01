@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-const commands = ["help", "pwd", "ls"];
+const commands = ["help", "pwd", "ls", "cat"];
 const help = [
   "help                 Show available commands",
   "pwd                  Show the project directory",
-  "ls                   List project files"
+  "ls                   List project files",
+  "cat <file>           Print a file"
 ];
 
 export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
@@ -31,6 +32,11 @@ export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
       case "help": result = help; break;
       case "pwd": result = ["/project"]; break;
       case "ls": result = Object.keys(files); break;
+      case "cat":
+        result = !name ? ["Usage: cat <file>"]
+          : !Object.hasOwn(files, name) ? [`File not found: ${name}`]
+          : [files[name] || "(empty file)"];
+        break;
       default: result = [`Unknown command: ${command}. Type help for commands.`];
     }
     setOutput((previous) => [...previous, `$ ${line}`, ...result].slice(-500));
