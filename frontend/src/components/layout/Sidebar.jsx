@@ -144,6 +144,7 @@ export default function Sidebar({ open = false, onClose }) {
             <>
               <NavLink
                 to="/admin"
+                end
                 onClick={onClose}
                 className={navLinkClass}
               >
