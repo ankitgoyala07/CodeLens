@@ -143,18 +143,6 @@ export default function Sidebar({ open = false, onClose }) {
           {isAdmin && (
             <>
               <NavLink
-                to="/admin"
-                end
-                onClick={onClose}
-                className={navLinkClass}
-              >
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z" strokeLinejoin="round" />
-                </svg>
-                <span>Admin Overview</span>
-              </NavLink>
-
-              <NavLink
                 to="/admin/users"
                 onClick={onClose}
                 className={navLinkClass}

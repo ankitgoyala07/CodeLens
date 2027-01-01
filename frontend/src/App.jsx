@@ -11,7 +11,6 @@ import Challenges from "./pages/Challenges";
 import MyProjects from "./pages/MyProjects";
 import Progress from "./pages/Progress";
 import Settings from "./pages/Settings";
-import AdminDashboard from "./pages/AdminDashboard";
 import AdminSubmissions from "./pages/AdminSubmissions";
 import AdminUsers from "./pages/AdminUsers";
 import NotFound from "./pages/NotFound";
@@ -44,7 +43,6 @@ export default function App() {
           <Route path="/settings" element={<Settings />} />
 
           <Route element={<RoleRoute roles={["admin"]} />}>
-            <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/submissions" element={<AdminSubmissions />} />
           </Route>
