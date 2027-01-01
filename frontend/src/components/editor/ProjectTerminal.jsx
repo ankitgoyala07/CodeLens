@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-const commands = [];
+const commands = ["help"];
+const help = [
+  "help                 Show available commands"
+];
 
 export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
   const [output, setOutput] = useState(["Project terminal. Type help for commands."]);
@@ -23,6 +26,7 @@ export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
     let result = [];
     const name = args[0]?.replace(/^\.\//, "");
     switch (command) {
+      case "help": result = help; break;
       default: result = [`Unknown command: ${command}. Type help for commands.`];
     }
     setOutput((previous) => [...previous, `$ ${line}`, ...result].slice(-500));
