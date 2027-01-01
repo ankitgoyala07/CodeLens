@@ -1,13 +1,14 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-const commands = ["help", "pwd", "ls", "cat", "echo", "write"];
+const commands = ["help", "pwd", "ls", "cat", "echo", "write", "append"];
 const help = [
   "help                 Show available commands",
   "pwd                  Show the project directory",
   "ls                   List project files",
   "cat <file>           Print a file",
   "echo <text>          Print text",
-  "write <file> <text>  Replace a file's contents"
+  "write <file> <text>  Replace a file's contents",
+  "append <file> <text> Add text to the end of a file"
 ];
 
 export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
@@ -41,7 +42,7 @@ export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
         break;
       case "echo": result = [args.join(" ")]; break;
       case "write":
-      {
+      case "append": {
         if (!name || args.length < 2) {
           result = [`Usage: ${command} <file> <text>`];
         } else if (!Object.hasOwn(files, name)) {
@@ -49,7 +50,7 @@ export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
         } else {
           const match = line.match(/^\S+\s+\S+\s+([\s\S]*)$/);
           const text = match?.[1] ?? "";
-          onFileChange(name, text);
+          onFileChange(name, command === "append" ? files[name] + text : text);
           result = [`Updated ${name}.`];
         }
         break;
