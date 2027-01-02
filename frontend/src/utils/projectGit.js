@@ -132,6 +132,7 @@ export async function runProjectGit({ args, files, workspaceKey, author, token }
       await git.addRemote({ ...options, remote: "origin", url: githubUrl(rest[2]) });
       return { lines: ["Added remote origin."] };
     }
+    case "push":
     case "pull": {
       if (rest.length > 2 || (rest[0] && rest[0] !== "origin")) {
         throw new Error(`Usage: git ${command} [origin] [branch]`);
@@ -143,6 +144,12 @@ export async function runProjectGit({ args, files, workspaceKey, author, token }
       const origin = remotes.find((item) => item.remote === remote);
       if (!origin) throw new Error("No origin remote. Run git remote add origin <GitHub URL>.");
       githubUrl(origin.url);
+      if (command === "push") {
+        if (!token) throw new Error("Enter a GitHub token in GitHub connection before pushing.");
+        const result = await git.push({ ...options, http, remote, ref: branch, remoteRef: branch });
+        if (result.errors?.length) throw new Error(result.errors.join("; "));
+        return { lines: [`Pushed ${branch} to origin.`] };
+      }
       const matrix = await git.statusMatrix(options);
       if (matrix.some(([, head, work, stage]) => head !== 1 || work !== 1 || stage !== 1)) {
         throw new Error("Commit your changes before pulling.");
@@ -191,6 +198,6 @@ export async function runProjectGit({ args, files, workspaceKey, author, token }
       await git.checkout({ ...options, ref: rest[0] });
       return { lines: [`Switched to branch '${rest[0]}'.`], files: await readEditorFiles() };
     }
-    default: throw new Error("Unknown Git command.");
+    default: throw new Error("Supported Git commands are init, status, add, commit, log, branch, switch, checkout, remote, clone, pull and push.");
   }
 }
