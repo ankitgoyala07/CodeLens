@@ -74,6 +74,13 @@ export async function runProjectGit({ args, files, workspaceKey, author, token }
       for (const filepath of selected) await git.add({ ...options, filepath });
       return { lines: [`Staged ${selected.join(", ")}.`] };
     }
+    case "commit": {
+      if (rest[0] !== "-m" || !rest.slice(1).join(" ").trim()) throw new Error('Usage: git commit -m "message"');
+      const matrix = await git.statusMatrix(options);
+      if (!matrix.some(([, head, , stage]) => head !== stage)) throw new Error("No staged changes. Run git add first.");
+      const oid = await git.commit({ ...options, message: rest.slice(1).join(" "), author });
+      return { lines: [`[${await git.currentBranch(options)} ${oid.slice(0, 7)}] ${rest.slice(1).join(" ")}`] };
+    }
     default: throw new Error("Unknown Git command.");
   }
 }
