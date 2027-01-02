@@ -18,6 +18,16 @@ export function rememberProjectGitKey(userId, projectId, key) {
   localStorage.setItem(`codelens-git:${userId}:${projectId}`, key);
 }
 
+function githubUrl(value) {
+  let url;
+  try { url = new URL(value); } catch { throw new Error("Use an HTTPS GitHub repository URL."); }
+  if (url.protocol !== "https:" || url.host !== "github.com" || url.username || url.password || url.search || url.hash ||
+      !/^\/[\w.-]+\/[\w.-]+\/?$/.test(url.pathname)) {
+    throw new Error("Use an HTTPS GitHub repository URL.");
+  }
+  return `https://github.com${url.pathname.replace(/\/$/, "").replace(/\.git$/, "")}.git`;
+}
+
 export async function runProjectGit({ args, files, workspaceKey, author, token }) {
   const { git, fs } = await getGitRuntime();
   const dir = `/workspace-${workspaceKey}`;
@@ -81,6 +91,17 @@ export async function runProjectGit({ args, files, workspaceKey, author, token }
         : rest.map((path) => path.replace(/^\.\//, ""));
       for (const filepath of selected) await git.add({ ...options, filepath });
       return { lines: [`Staged ${selected.join(", ")}.`] };
+    }
+    case "remote": {
+      if (!rest.length || (rest.length === 1 && rest[0] === "-v")) {
+        const remotes = await git.listRemotes(options);
+        return { lines: remotes.length ? remotes.map(({ remote, url }) => `${remote}  ${url}`) : ["No remotes configured."] };
+      }
+      if (rest.length !== 3 || rest[0] !== "add" || rest[1] !== "origin") {
+        throw new Error("Usage: git remote add origin https://github.com/owner/repo.git");
+      }
+      await git.addRemote({ ...options, remote: "origin", url: githubUrl(rest[2]) });
+      return { lines: ["Added remote origin."] };
     }
     case "commit": {
       if (rest[0] !== "-m" || !rest.slice(1).join(" ").trim()) throw new Error('Usage: git commit -m "message"');
