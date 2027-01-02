@@ -2,6 +2,7 @@ import { useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { runProjectGit } from "../../utils/projectGit";
 
 const commands = ["help", "pwd", "ls", "cat", "echo", "write", "append", "run", "history", "clear", "git"];
+const gitCommands = ["init", "status", "add", "commit", "log", "branch", "switch", "checkout", "remote", "clone", "pull", "push"];
 const help = [
   "help                 Show available commands",
   "pwd                  Show the project directory",
@@ -13,8 +14,13 @@ const help = [
   "run                  Refresh the live preview",
   "history              Show command history",
   "clear                Clear terminal output",
-  "git <command>        Run local Git commands",
-  "                     init, status, add, commit, log, branch, switch, checkout",
+  "git init / status    Initialize or inspect a repository",
+  "git clone <url>      Clone a GitHub repository into a new project",
+  "git remote add origin <url>  Connect an existing project",
+  "git pull             Fast forward from origin",
+  "git push             Push the current branch to origin",
+  "                     Use GitHub connection to enter a token",
+  "git add / commit / log / branch / switch / checkout",
 ];
 
 export default function ProjectTerminal({ ref, files, onFileChange, onFilesReplace, onRun, gitKey, gitAuthor }) {
@@ -131,6 +137,7 @@ export default function ProjectTerminal({ ref, files, onFileChange, onFilesRepla
     } else if (event.key === "Tab") {
       const parts = input.split(/\s+/);
       const choices = parts.length === 1 ? commands
+        : parts[0] === "git" && parts.length === 2 ? gitCommands
         : ["cat", "write", "append"].includes(parts[0]) && parts.length === 2 ? Object.keys(files) : [];
       const prefix = parts.at(-1);
       const matches = choices.filter((choice) => choice.startsWith(prefix));
