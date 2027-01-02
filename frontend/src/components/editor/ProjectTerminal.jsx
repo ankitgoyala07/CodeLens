@@ -28,6 +28,7 @@ export default function ProjectTerminal({ ref, files, onFileChange, onFilesRepla
   const mounted = useRef(false);
   const running = useRef(false);
   const [busy, setBusy] = useState(false);
+  const [githubToken, setGithubToken] = useState("");
 
   useLayoutEffect(() => { latestFiles.current = files; }, [files]);
   useLayoutEffect(() => {
@@ -66,7 +67,7 @@ export default function ProjectTerminal({ ref, files, onFileChange, onFilesRepla
         const tokens = line.slice(3).trim().match(/"[^"]*"|'[^']*'|\S+/g) || [];
         const gitArgs = tokens.map((token) => token.replace(/^(['"])(.*)\1$/, "$2"));
         if (!gitArgs.length) throw new Error("Usage: git <command>");
-        const result = await runProjectGit({ args: gitArgs, files, workspaceKey: gitKey, author: gitAuthor });
+        const result = await runProjectGit({ args: gitArgs, files, workspaceKey: gitKey, author: gitAuthor, token: githubToken.trim() });
         if (!mounted.current) return;
         if (result.files) {
           if (JSON.stringify(latestFiles.current) !== JSON.stringify(files)) {
@@ -142,6 +143,13 @@ export default function ProjectTerminal({ ref, files, onFileChange, onFilesRepla
 
   return (
     <div ref={container} className="project-terminal">
+      <details className="github-connection">
+        <summary>GitHub connection</summary>
+        <label htmlFor="github-terminal-token">GitHub access token</label>
+        <input id="github-terminal-token" type="password" autoComplete="off" value={githubToken}
+          onChange={(event) => setGithubToken(event.target.value)} placeholder="Required for push and private repositories" />
+        <p>Used for this terminal session. Public repositories can be cloned without a token.</p>
+      </details>
       <div className="terminal-output" aria-live="polite">
         {output.map((line, index) => <pre key={index}>{line}</pre>)}
       </div>

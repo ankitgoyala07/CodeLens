@@ -502,6 +502,31 @@
   line-height: 1.6;
 }
 
+.github-connection {
+  margin-bottom: 12px;
+  color: var(--editor-muted);
+}
+
+.github-connection summary {
+  cursor: pointer;
+}
+
+.github-connection label,
+.github-connection input {
+  display: block;
+  margin-top: 6px;
+}
+
+.github-connection input {
+  width: min(100%, 360px);
+  padding: 5px 8px;
+  border: 1px solid var(--editor-muted);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
 .terminal-output pre {
   margin: 0;
   font: inherit;
