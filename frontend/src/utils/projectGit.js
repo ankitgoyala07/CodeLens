@@ -81,6 +81,16 @@ export async function runProjectGit({ args, files, workspaceKey, author, token }
       const oid = await git.commit({ ...options, message: rest.slice(1).join(" "), author });
       return { lines: [`[${await git.currentBranch(options)} ${oid.slice(0, 7)}] ${rest.slice(1).join(" ")}`] };
     }
+    case "log": {
+      const branch = await git.currentBranch(options);
+      try {
+        const commits = await git.log({ ...options, depth: 20 });
+        return { lines: commits.flatMap(({ oid, commit }) => [`commit ${oid}`, `Author: ${commit.author.name}`, `    ${commit.message.trim()}`, ""]) };
+      } catch (error) {
+        if (error.code === "NotFoundError") return { lines: [`No commits on ${branch} yet.`] };
+        throw error;
+      }
+    }
     default: throw new Error("Unknown Git command.");
   }
 }
