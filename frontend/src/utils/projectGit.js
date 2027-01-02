@@ -55,6 +55,17 @@ export async function runProjectGit({ args, files, workspaceKey, author, token }
   await syncFiles();
 
   switch (command) {
+    case "status": {
+      const branch = await git.currentBranch({ ...options, fullname: false });
+      const matrix = await git.statusMatrix(options);
+      const staged = matrix.filter(([, head, , stage]) => head !== stage).map(([path]) => path);
+      const unstaged = matrix.filter(([, head, work, stage]) => work !== stage || (head === 0 && work === 1 && stage === 0)).map(([path]) => path);
+      const lines = [`On branch ${branch || "(detached HEAD)"}`];
+      if (staged.length) lines.push("Changes staged for commit:", ...staged.map((path) => `  ${path}`));
+      if (unstaged.length) lines.push("Changes not staged:", ...unstaged.map((path) => `  ${path}`));
+      if (!staged.length && !unstaged.length) lines.push("Working tree clean.");
+      return { lines };
+    }
     default: throw new Error("Unknown Git command.");
   }
 }
