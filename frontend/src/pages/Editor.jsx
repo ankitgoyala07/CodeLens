@@ -5,6 +5,8 @@ import EditorWorkspace from "../components/editor/EditorWorkspace";
 import { createProject, getProjectById, getProjects, updateProject } from "../api/projects";
 import { getChallenges } from "../api/challenges";
 import { createSubmission } from "../api/submissions";
+import { useAuth } from "../hooks/useAuth";
+import { projectGitKey, rememberProjectGitKey } from "../utils/projectGit";
 
 const DEFAULT_HTML = `<!doctype html>
 <html lang="en">
@@ -51,9 +53,12 @@ function buildDocument(html, css, js) {
 }
 
 export default function Editor() {
+  const { user } = useAuth();
+  const [draftGitKey, setDraftGitKey] = useState(() => `user-${user.user_id}-draft-${crypto.randomUUID()}`);
   const [searchParams, setSearchParams] = useSearchParams();
   const projectIdParam = searchParams.get("projectId");
   const challengeIdParam = searchParams.get("challengeId");
+  const gitKey = projectIdParam ? projectGitKey(user.user_id, projectIdParam) : draftGitKey;
 
   const [activeTab, setActiveTab] = useState("html");
   const [projectName, setProjectName] = useState("Untitled Project");
@@ -146,6 +151,7 @@ export default function Editor() {
         setNotice("Project saved.");
       } else {
         const created = await createProject(payload);
+        rememberProjectGitKey(user.user_id, created.project_id, gitKey);
         setProjects((previous) => [created, ...previous]);
         const params = new URLSearchParams(searchParams);
         params.set("projectId", String(created.project_id));
@@ -202,6 +208,7 @@ export default function Editor() {
       params.set("projectId", String(id));
     } else {
       params.delete("projectId");
+      setDraftGitKey(`user-${user.user_id}-draft-${crypto.randomUUID()}`);
       setProjectName("Untitled Project");
       setHtmlCode(DEFAULT_HTML);
       setCssCode(DEFAULT_CSS);
@@ -221,6 +228,14 @@ export default function Editor() {
       setActiveTab={setActiveTab}
       code={currentCode}
       onCodeChange={updateCurrentCode}
+      gitKey={gitKey}
+      gitAuthor={{ name: user.full_name, email: user.email }}
+      onFilesReplace={(files) => {
+        setHtmlCode(files["index.html"]);
+        setCssCode(files["styles.css"]);
+        setJsCode(files["script.js"]);
+        setSrcDoc(buildDocument(files["index.html"], files["styles.css"], files["script.js"]));
+      }}
       files={{ "index.html": htmlCode, "styles.css": cssCode, "script.js": jsCode }}
       onFileChange={(name, value) => {
         if (name === "index.html") setHtmlCode(value);

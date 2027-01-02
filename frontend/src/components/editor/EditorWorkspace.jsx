@@ -16,7 +16,7 @@ export default function EditorWorkspace({
   projects, projectId, onOpenProject, onRun, onSave, onSubmit, challenges,
   selectedChallengeId, setSelectedChallengeId, srcDoc, logs, onClear, saving,
   alerts,
-  files, onFileChange,
+  files, onFileChange, onFilesReplace, gitKey, gitAuthor,
 }) {
   const [expanded, setExpanded] = useState("");
   const [consoleTab, setConsoleTab] = useState("console");
@@ -214,7 +214,8 @@ export default function EditorWorkspace({
             ? errors.map((entry, index) => <p key={index} className="console-error">{entry.text}</p>)
             : <p className="console-muted">No errors reported.</p>)}
           <div hidden={consoleTab !== "terminal"}>
-            <ProjectTerminal ref={terminalRef} files={files} onFileChange={onFileChange} onRun={() => {
+            <ProjectTerminal key={gitKey} ref={terminalRef} files={files} onFileChange={onFileChange}
+              onFilesReplace={onFilesReplace} gitKey={gitKey} gitAuthor={gitAuthor} onRun={() => {
               setRuns((count) => count + 1);
               onRun();
             }} />
