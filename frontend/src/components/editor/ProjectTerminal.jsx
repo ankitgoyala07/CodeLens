@@ -1,6 +1,7 @@
 import { useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+import { runProjectGit } from "../../utils/projectGit";
 
-const commands = ["help", "pwd", "ls", "cat", "echo", "write", "append", "run", "history", "clear"];
+const commands = ["help", "pwd", "ls", "cat", "echo", "write", "append", "run", "history", "clear", "git"];
 const help = [
   "help                 Show available commands",
   "pwd                  Show the project directory",
@@ -12,15 +13,27 @@ const help = [
   "run                  Refresh the live preview",
   "history              Show command history",
   "clear                Clear terminal output",
+  "git <command>        Run local Git commands",
+  "                     init, status, add, commit, log, branch, switch, checkout",
 ];
 
-export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
+export default function ProjectTerminal({ ref, files, onFileChange, onFilesReplace, onRun, gitKey, gitAuthor }) {
   const [output, setOutput] = useState(["Project terminal. Type help for commands."]);
   const [input, setInput] = useState("");
   const [history, setHistory] = useState([]);
   const historyIndex = useRef(-1);
   const draft = useRef("");
   const container = useRef(null);
+  const latestFiles = useRef(files);
+  const mounted = useRef(false);
+  const running = useRef(false);
+  const [busy, setBusy] = useState(false);
+
+  useLayoutEffect(() => { latestFiles.current = files; }, [files]);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   useImperativeHandle(ref, () => ({ clear: () => setOutput([]) }), []);
 
@@ -31,8 +44,9 @@ export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
     }
   }, [output]);
 
-  function execute(event) {
+  async function execute(event) {
     event.preventDefault();
+    if (running.current) return;
     const line = input.trim();
     if (!line) return;
     const [command, ...args] = line.split(/\s+/);
@@ -43,6 +57,31 @@ export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
     setInput("");
     if (command === "clear") {
       setOutput([]);
+      return;
+    }
+    if (command === "git") {
+      running.current = true;
+      setBusy(true);
+      try {
+        const tokens = line.slice(3).trim().match(/"[^"]*"|'[^']*'|\S+/g) || [];
+        const gitArgs = tokens.map((token) => token.replace(/^(['"])(.*)\1$/, "$2"));
+        if (!gitArgs.length) throw new Error("Usage: git <command>");
+        const result = await runProjectGit({ args: gitArgs, files, workspaceKey: gitKey, author: gitAuthor });
+        if (!mounted.current) return;
+        if (result.files) {
+          if (JSON.stringify(latestFiles.current) !== JSON.stringify(files)) {
+            result.lines.push("Editor changed during checkout. Your current edits were kept.");
+          } else {
+            onFilesReplace(result.files);
+          }
+        }
+        setOutput((previous) => [...previous, `$ ${line}`, ...result.lines].slice(-500));
+      } catch (error) {
+        if (mounted.current) setOutput((previous) => [...previous, `$ ${line}`, `Git: ${error.message}`].slice(-500));
+      } finally {
+        running.current = false;
+        if (mounted.current) setBusy(false);
+      }
       return;
     }
     let result = [];
@@ -109,7 +148,7 @@ export default function ProjectTerminal({ ref, files, onFileChange, onRun }) {
       <form onSubmit={execute} className="terminal-input-row">
         <span aria-hidden="true">$</span>
         <input aria-label="Terminal command" value={input} onChange={(event) => setInput(event.target.value)}
-          onKeyDown={handleKeyDown} autoComplete="off" spellCheck={false} />
+          onKeyDown={handleKeyDown} disabled={busy} autoComplete="off" spellCheck={false} />
       </form>
     </div>
   );
