@@ -30,6 +30,8 @@ function githubUrl(value) {
 
 export async function runProjectGit({ args, files, workspaceKey, author, token }) {
   const { git, fs } = await getGitRuntime();
+  const { githubGitHttp } = await import("./githubGitHttp");
+  const http = githubGitHttp(token);
   const dir = `/workspace-${workspaceKey}`;
   const options = { fs, dir };
   const [command, ...rest] = args;
@@ -58,6 +60,33 @@ export async function runProjectGit({ args, files, workspaceKey, author, token }
       updated[path] = await exists(`${dir}/${path}`) ? await fs.promises.readFile(`${dir}/${path}`, "utf8") : "";
     }
     return updated;
+  }
+
+  async function removeTemporaryDirectory(path) {
+    if (!(await exists(path))) return;
+    const stat = await fs.promises.lstat(path);
+    if (stat.isDirectory()) {
+      for (const child of await fs.promises.readdir(path)) await removeTemporaryDirectory(`${path}/${child}`);
+      await fs.promises.rmdir(path);
+    } else {
+      await fs.promises.unlink(path);
+    }
+  }
+
+  if (command === "clone") {
+    if (rest.length !== 1) throw new Error("Usage: git clone https://github.com/owner/repo.git");
+    const url = githubUrl(rest[0]);
+    if (await exists(dir)) throw new Error("This project already has a repository. Open a new project to clone.");
+    const temporary = `${dir}-clone-${crypto.randomUUID()}`;
+    try {
+      await fs.promises.mkdir(temporary);
+      await git.clone({ fs, http, dir: temporary, url });
+      await fs.promises.rename(temporary, dir);
+    } catch (error) {
+      await removeTemporaryDirectory(temporary);
+      throw error;
+    }
+    return { lines: [`Cloned ${url}.`], files: await readEditorFiles() };
   }
 
   if (command === "init") {

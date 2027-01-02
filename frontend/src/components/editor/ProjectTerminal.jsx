@@ -61,6 +61,7 @@ export default function ProjectTerminal({ ref, files, onFileChange, onFilesRepla
       return;
     }
     if (command === "git") {
+      if (/^git\s+clone(?:\s|$)/.test(line) && !window.confirm("Clone into this project? The editor's current files will be replaced.")) return;
       running.current = true;
       setBusy(true);
       try {
