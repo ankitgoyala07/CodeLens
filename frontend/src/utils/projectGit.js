@@ -132,6 +132,26 @@ export async function runProjectGit({ args, files, workspaceKey, author, token }
       await git.addRemote({ ...options, remote: "origin", url: githubUrl(rest[2]) });
       return { lines: ["Added remote origin."] };
     }
+    case "pull": {
+      if (rest.length > 2 || (rest[0] && rest[0] !== "origin")) {
+        throw new Error(`Usage: git ${command} [origin] [branch]`);
+      }
+      const branch = rest[1] || await git.currentBranch({ ...options, fullname: false });
+      if (!branch) throw new Error("No current branch.");
+      const remote = "origin";
+      const remotes = await git.listRemotes(options);
+      const origin = remotes.find((item) => item.remote === remote);
+      if (!origin) throw new Error("No origin remote. Run git remote add origin <GitHub URL>.");
+      githubUrl(origin.url);
+      const matrix = await git.statusMatrix(options);
+      if (matrix.some(([, head, work, stage]) => head !== 1 || work !== 1 || stage !== 1)) {
+        throw new Error("Commit your changes before pulling.");
+      }
+      const current = await git.currentBranch({ ...options, fullname: false });
+      if (branch !== current) throw new Error("Switch to the target branch before pulling.");
+      await git.pull({ ...options, http, remote, ref: branch, singleBranch: true, fastForwardOnly: true, author });
+      return { lines: [`Pulled origin/${branch}.`], files: await readEditorFiles() };
+    }
     case "commit": {
       if (rest[0] !== "-m" || !rest.slice(1).join(" ").trim()) throw new Error('Usage: git commit -m "message"');
       const matrix = await git.statusMatrix(options);
