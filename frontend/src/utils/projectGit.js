@@ -42,6 +42,14 @@ export async function runProjectGit({ args, files, workspaceKey, author, token }
     }
   }
 
+  async function readEditorFiles() {
+    const updated = {};
+    for (const path of paths) {
+      updated[path] = await exists(`${dir}/${path}`) ? await fs.promises.readFile(`${dir}/${path}`, "utf8") : "";
+    }
+    return updated;
+  }
+
   if (command === "init") {
     if (rest.length) throw new Error("Usage: git init");
     if (!(await exists(dir))) await fs.promises.mkdir(dir);
@@ -90,6 +98,28 @@ export async function runProjectGit({ args, files, workspaceKey, author, token }
         if (error.code === "NotFoundError") return { lines: [`No commits on ${branch} yet.`] };
         throw error;
       }
+    }
+    case "branch": {
+      if (!rest.length) {
+        const current = await git.currentBranch({ ...options, fullname: false });
+        const branches = await git.listBranches(options);
+        return { lines: (branches.length ? branches : current ? [current] : []).map((name) => `${name === current ? "*" : " "} ${name}`) };
+      }
+      if (rest.length !== 1) throw new Error("Usage: git branch <name>");
+      await git.branch({ ...options, ref: rest[0] });
+      return { lines: [`Created branch ${rest[0]}.`] };
+    }
+    case "switch":
+    case "checkout": {
+      if (rest.length !== 1) throw new Error(`Usage: git ${command} <branch>`);
+      const matrix = await git.statusMatrix(options);
+      if (matrix.some(([, head, work, stage]) => head !== 1 || work !== 1 || stage !== 1)) {
+        throw new Error("Commit your changes before switching branches.");
+      }
+      const branches = await git.listBranches(options);
+      if (!branches.includes(rest[0])) throw new Error(`Branch not found: ${rest[0]}`);
+      await git.checkout({ ...options, ref: rest[0] });
+      return { lines: [`Switched to branch '${rest[0]}'.`], files: await readEditorFiles() };
     }
     default: throw new Error("Unknown Git command.");
   }
