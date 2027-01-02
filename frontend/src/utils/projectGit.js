@@ -66,6 +66,14 @@ export async function runProjectGit({ args, files, workspaceKey, author, token }
       if (!staged.length && !unstaged.length) lines.push("Working tree clean.");
       return { lines };
     }
+    case "add": {
+      if (!rest.length) throw new Error("Usage: git add <file> or git add .");
+      const selected = rest.includes(".")
+        ? (await git.statusMatrix(options)).map(([path]) => path)
+        : rest.map((path) => path.replace(/^\.\//, ""));
+      for (const filepath of selected) await git.add({ ...options, filepath });
+      return { lines: [`Staged ${selected.join(", ")}.`] };
+    }
     default: throw new Error("Unknown Git command.");
   }
 }
